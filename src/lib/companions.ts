@@ -32,5 +32,5 @@ export const COMPANIONS: Companion[] = [
 export const MASCOT = { name: "Quill the Owl", image: owl };
 
 export function getCompanion(id: CompanionId | undefined): Companion {
-  return COMPANIONS.find((c) => c.id === id) ?? COMPANIONS[0];
+  return COMPANIONS.find((c) => c.id === id) ?? COMPANIONS[0]!;
 }

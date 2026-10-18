@@ -29,7 +29,8 @@ const PILLARS = [
 function Welcome() {
   const { profile } = useAppState();
   const start = profile ? "/dashboard" : "/onboarding";
-  const [owl, ...rest] = COMPANIONS;
+  const owl = COMPANIONS[0]!;
+  const rest = COMPANIONS.slice(1);
 
   return (
     <div className="min-h-screen">
