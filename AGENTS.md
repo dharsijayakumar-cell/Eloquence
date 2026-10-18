@@ -8,3 +8,10 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+# AGENTS
+
+- Learner profile, theme and progress live in `src/lib/store.ts` (localStorage + useSyncExternalStore); add new persisted fields there so all screens stay in sync. Why: no backend at this stage.
+- Theme = `.dark` class on `<html>` driven by semantic tokens in `src/styles.css`; never hardcode colors. Why: every future screen must follow both themes.
+- Level catalogue and unlock rules live in `src/lib/levels.ts`; pages must use `isLevelUnlocked`/`nextLevelId`. Why: one source of truth for locking.
+- Pages requiring a learner wrap in `RequireProfile`. Why: consistent redirect to onboarding.
