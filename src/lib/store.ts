@@ -5,7 +5,7 @@ export type ThemeName = "warm-light" | "night-shade";
 
 export interface Profile {
   name: string;
-  email?: string;
+  email?: string | undefined;
   companion: CompanionId;
   createdAt: string;
 }
