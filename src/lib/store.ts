@@ -100,6 +100,19 @@ export const actions = {
   resetAll() {
     setState({ profile: null, progress: EMPTY_PROGRESS });
   },
+  /** Records a passed level; XP only counts the first completion. */
+  completeLevel(levelId: number, xp: number, badge: string) {
+    load();
+    const p = state.progress;
+    if (p.completedLevels.includes(levelId)) return;
+    setState({
+      progress: {
+        completedLevels: [...p.completedLevels, levelId].sort((a, b) => a - b),
+        xp: p.xp + xp,
+        badges: p.badges.includes(badge) ? p.badges : [...p.badges, badge],
+      },
+    });
+  },
 };
 
 /** Inline script that applies the saved theme before first paint. */
