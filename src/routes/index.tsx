@@ -21,7 +21,7 @@ export const Route = createFileRoute("/")({
 });
 
 const PILLARS = [
-  { Icon: BookOpen, title: "Grammar", text: "Structures that make you sound natural.", tone: "primary" as const },
+  { Icon: BookOpen, title: "Grammar", text: "Structures that make you sound natural.", tone: "sky" as const },
   { Icon: Sparkles, title: "Vocabulary", text: "Words chosen for real conversations.", tone: "coral" as const },
   { Icon: MessageCircle, title: "Idioms & everyday English", text: "Expressions native speakers actually use.", tone: "lavender" as const },
 ];
@@ -58,7 +58,7 @@ function Welcome() {
 
             <div className="relative mx-auto aspect-square w-full max-w-md">
               <div className="absolute inset-6 rounded-full bg-card/60 shadow-lift" />
-              <img src={owl.image} alt="Quill the Owl, the ELOQUENCE mascot" width={816} height={816} className="float-slow absolute inset-[14%] h-[72%] w-[72%] object-contain drop-shadow-xl" />
+              <img src={owl.image} alt="Quill the Owl, the ELOQUENCE mascot" width={816} height={816} className="float-slow absolute inset-[18%] h-[64%] w-[64%] object-contain drop-shadow-xl" />
               {rest.map((c, i) => {
                 const angle = (i / rest.length) * Math.PI * 2 - Math.PI / 2;
                 const x = 50 + Math.cos(angle) * 46;
