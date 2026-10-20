@@ -9,26 +9,34 @@ export interface Quiz {
   levelId: number;
   badge: string;
   questions: Question[];
+  /** Per-quiz pass mark; defaults to PASS_MARK when omitted. */
+  passMark?: number;
 }
 
-/** Correct answers needed to pass a level (out of 5). */
+/** Correct answers needed to pass a level (out of 5) unless the quiz sets passMark. */
 export const PASS_MARK = 4;
 export const XP_PER_CORRECT = 10;
 
-export function hasPassed(correct: number): boolean {
-  return correct >= PASS_MARK;
+export function hasPassed(correct: number, passMark: number = PASS_MARK): boolean {
+  return correct >= passMark;
 }
 
 export const QUIZZES: Record<number, Quiz> = {
   1: {
     levelId: 1,
     badge: "Word Starter",
+    passMark: 8,
     questions: [
-      { prompt: "Which word means the opposite of “hot”?", options: ["Warm", "Cold", "Bright", "Loud"], answer: 1, explain: "“Cold” is the opposite of “hot”." },
-      { prompt: "You eat breakfast in the…", options: ["Evening", "Night", "Morning", "Afternoon"], answer: 2, explain: "Breakfast is the first meal of the morning." },
-      { prompt: "Choose the word for a place where you buy medicine.", options: ["Bakery", "Pharmacy", "Library", "Garage"], answer: 1, explain: "A pharmacy (or chemist's) sells medicine." },
-      { prompt: "Which is a fruit?", options: ["Carrot", "Potato", "Mango", "Onion"], answer: 2, explain: "A mango is a fruit; the others are vegetables." },
-      { prompt: "“Thank you” — the polite reply is…", options: ["You're welcome", "Excuse me", "Goodbye", "Sorry"], answer: 0, explain: "“You're welcome” is the usual reply to “thank you”." },
+      { prompt: "Although Maya was nervous about the interview, she remained composed throughout. What does “composed” mean in this sentence?", options: ["Confused and uncertain", "Calm and in control", "Excited and impatient", "Angry and frustrated"], answer: 1, explain: "“Composed” means calm and in control, especially in a stressful situation." },
+      { prompt: "Choose the grammatically correct sentence.", options: ["She don't enjoy crowded places.", "She doesn't enjoys crowded places.", "She doesn't enjoy crowded places.", "She not enjoy crowded places."], answer: 2, explain: "After “doesn't”, use the base form of the verb: “enjoy”." },
+      { prompt: "Your friend helped you prepare for an important presentation. What is the most natural response?", options: ["I owe you one!", "I own you one!", "I pay you one!", "I borrow you one!"], answer: 0, explain: "“I owe you one” expresses gratitude and suggests that you would like to return the favour someday." },
+      { prompt: "The manager asked us to ______ the meeting because several team members were unavailable.", options: ["Postpone", "Prevent", "Propose", "Persuade"], answer: 0, explain: "“Postpone” means to arrange something for a later time." },
+      { prompt: "Which part of this sentence needs correction? “He is interested on learning a new language.”", options: ["He is", "interested on", "learning a new language", "No correction is needed"], answer: 1, explain: "The correct expression is “interested in learning”." },
+      { prompt: "“The instructions were vague, so I had to ask for clarification.” What does “vague” mean?", options: ["Extremely detailed", "Not clearly expressed or explained", "Completely incorrect", "Very interesting"], answer: 1, explain: "“Vague” describes something that is unclear or lacks precise details." },
+      { prompt: "Choose the correctly arranged sentence.", options: ["Because of the heavy rain, was called off the match.", "The match was called off because of the heavy rain.", "The heavy rain because of the match was called off.", "The match because of was called off the heavy rain."], answer: 1, explain: "This sentence uses a natural subject–verb structure and correctly explains the reason the match was cancelled." },
+      { prompt: "You didn't hear what someone said. Which response is polite and natural?", options: ["What?", "Speak properly.", "Sorry, could you say that again?", "You are not audible."], answer: 2, explain: "This is a polite, natural way to ask someone to repeat what they said." },
+      { prompt: "Despite ______ tired, Nisha finished her assignment before the deadline.", options: ["be", "being", "was", "been"], answer: 1, explain: "“Despite” can be followed by a noun or a gerund. Here, “being tired” is correct." },
+      { prompt: "“Arun initially hesitated to share his ideas during team meetings. After preparing notes beforehand and practising with a friend, he gradually began contributing more confidently.” What helped Arun participate more confidently?", options: ["Avoiding team meetings", "Preparing notes and practising beforehand", "Asking others to speak for him", "Waiting for meetings to end"], answer: 1, explain: "Preparing notes and practising with a friend helped Arun feel more confident about contributing." },
     ],
   },
   2: {

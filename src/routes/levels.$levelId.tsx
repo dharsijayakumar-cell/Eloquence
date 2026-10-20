@@ -56,7 +56,7 @@ function LevelPage() {
             <span className="flex items-center gap-2"><Lock className="h-4 w-4" /> Complete Level {level.id - 1} to unlock this level.</span>
           </Note>
         ) : quiz ? (
-          <QuizRunner key={level.id} quiz={quiz} level={level} companionName={companion.name} />
+          <QuizRunner key={level.id} quiz={quiz} level={level} companionName={companion.name} alreadyCompleted={progress.completedLevels.includes(level.id)} />
         ) : (
           <Note img={companion.image}>
             <strong>Challenges for this level are being prepared.</strong> {companion.name} will guide you through them after the next update.
@@ -67,30 +67,50 @@ function LevelPage() {
   );
 }
 
-function QuizRunner({ quiz, level, companionName }: { quiz: Quiz; level: Level; companionName: string }) {
+function QuizRunner({ quiz, level, companionName, alreadyCompleted }: { quiz: Quiz; level: Level; companionName: string; alreadyCompleted: boolean }) {
+  // Quizzes with an explicit passMark (Level 1) score cumulatively: retries
+  // contain only the questions answered incorrectly, and the first-attempt
+  // score is preserved separately. Other quizzes keep the original full-retry flow.
+  const cumulativeMode = quiz.passMark != null;
+  const passMark = quiz.passMark ?? PASS_MARK;
+  const total = quiz.questions.length;
+  const [queue, setQueue] = useState<number[]>(() => quiz.questions.map((_, idx) => idx));
   const [i, setI] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
-  const [correct, setCorrect] = useState(0);
+  const [runCorrect, setRunCorrect] = useState<number[]>([]);
+  const [correctSet, setCorrectSet] = useState<ReadonlySet<number>>(new Set());
+  const [firstAttempt, setFirstAttempt] = useState<number | null>(null);
+  const [roundDone, setRoundDone] = useState(false);
   const [done, setDone] = useState(false);
   const tone = toneClasses[level.tone];
-  const total = quiz.questions.length;
-  const q = quiz.questions[i]!;
+  const q = quiz.questions[queue[i]!]!;
 
-  const restart = () => { setI(0); setPicked(null); setCorrect(0); setDone(false); };
+  const restart = () => {
+    setQueue(quiz.questions.map((_, idx) => idx));
+    setI(0); setPicked(null); setRunCorrect([]); setCorrectSet(new Set());
+    setFirstAttempt(null); setRoundDone(false); setDone(false);
+  };
+  const retryMissed = () => {
+    setQueue(quiz.questions.map((_, idx) => idx).filter((idx) => !correctSet.has(idx)));
+    setI(0); setPicked(null); setRunCorrect([]); setRoundDone(false);
+  };
 
   if (done) {
-    const passed = hasPassed(correct);
+    const passed = hasPassed(correctSet.size, passMark);
     const next = LEVELS.find((l) => l.id === level.id + 1);
     return (
       <div className="surface rise-in p-8 text-center">
         <p className={cn("text-sm font-semibold uppercase tracking-[0.2em]", passed ? tone.text : "text-coral")}>
           {passed ? "Level complete" : "Not quite yet"}
         </p>
-        <h2 className="mt-2 text-4xl font-medium">{correct} / {total}</h2>
+        <h2 className="mt-2 text-4xl font-medium">{correctSet.size} / {total}</h2>
+        {cumulativeMode && firstAttempt !== null && (
+          <p className="mt-2 text-sm text-muted-foreground">First attempt: {firstAttempt} / {total}</p>
+        )}
         <p className="mt-3 text-muted-foreground">
           {passed
-            ? `Brilliant! You earned ${correct * XP_PER_CORRECT} XP and the “${quiz.badge}” badge. ${companionName} is cheering.`
-            : `You need ${PASS_MARK} correct answers to pass. ${companionName} believes you can do it — try again.`}
+            ? `Brilliant! You earned ${correctSet.size * XP_PER_CORRECT} XP and the “${quiz.badge}” badge. ${companionName} is cheering.`
+            : `You need ${passMark} correct answers to pass. ${companionName} believes you can do it — try again.`}
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Button variant="outline" onClick={restart}><RotateCcw className="h-4 w-4" /> Retry level</Button>
@@ -104,25 +124,54 @@ function QuizRunner({ quiz, level, companionName }: { quiz: Quiz; level: Level; 
     );
   }
 
+  if (roundDone) {
+    const missed = total - correctSet.size;
+    return (
+      <div className="surface rise-in p-8 text-center">
+        <p className="text-sm font-semibold uppercase tracking-[0.2em] text-coral">Not quite yet</p>
+        <h2 className="mt-2 text-4xl font-medium">{correctSet.size} / {total}</h2>
+        {firstAttempt !== null && (
+          <p className="mt-2 text-sm text-muted-foreground">First attempt: {firstAttempt} / {total}</p>
+        )}
+        <p className="mt-3 text-muted-foreground">
+          You need {passMark} correct answers to pass. {missed} {missed === 1 ? "question" : "questions"} to go — {companionName} believes you can do it.
+        </p>
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <Button onClick={retryMissed}><RotateCcw className="h-4 w-4" /> Retry missed questions</Button>
+          <Link to="/dashboard" className={btn("outline")}>Back to dashboard</Link>
+        </div>
+      </div>
+    );
+  }
+
   const choose = (idx: number) => {
     if (picked !== null) return;
     setPicked(idx);
-    if (idx === q.answer) setCorrect((c) => c + 1);
+    if (idx === q.answer) setRunCorrect((r) => [...r, queue[i]!]);
   };
   const advance = () => {
-    if (i + 1 < total) { setI(i + 1); setPicked(null); return; }
-    const final = correct;
-    if (hasPassed(final)) actions.completeLevel(level.id, final * XP_PER_CORRECT, quiz.badge);
-    setDone(true);
+    if (i + 1 < queue.length) { setI(i + 1); setPicked(null); return; }
+    const merged = new Set(correctSet);
+    for (const idx of runCorrect) merged.add(idx);
+    setCorrectSet(merged);
+    if (firstAttempt === null) setFirstAttempt(runCorrect.length);
+    if (hasPassed(merged.size, passMark)) {
+      if (!alreadyCompleted) actions.completeLevel(level.id, merged.size * XP_PER_CORRECT, quiz.badge);
+      setDone(true);
+    } else if (cumulativeMode) {
+      setRoundDone(true);
+    } else {
+      setDone(true);
+    }
   };
 
   return (
     <div className="surface p-6 sm:p-8">
       <div className="mb-2 flex justify-between text-sm text-muted-foreground">
-        <span>Question {i + 1} of {total}</span>
-        <span>{correct} correct</span>
+        <span>Question {i + 1} of {queue.length}</span>
+        <span>{cumulativeMode ? `${correctSet.size + runCorrect.length} / ${total}` : runCorrect.length} correct</span>
       </div>
-      <ProgressBar value={(i / total) * 100} />
+      <ProgressBar value={(i / queue.length) * 100} />
       <h2 className="mt-6 text-2xl font-medium">{q.prompt}</h2>
       <div className="mt-5 grid gap-3 sm:grid-cols-2">
         {q.options.map((o, idx) => {
@@ -151,7 +200,7 @@ function QuizRunner({ quiz, level, companionName }: { quiz: Quiz; level: Level; 
       {picked !== null && (
         <div className="rise-in mt-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-muted p-4">
           <p className="text-sm"><strong>{picked === q.answer ? "Correct!" : "Not quite."}</strong> {q.explain}</p>
-          <Button onClick={advance}>{i + 1 < total ? "Next question" : "See results"}</Button>
+          <Button onClick={advance}>{i + 1 < queue.length ? "Next question" : "See results"}</Button>
         </div>
       )}
     </div>
