@@ -15,3 +15,4 @@
 - Theme = `.dark` class on `<html>` driven by semantic tokens in `src/styles.css`; never hardcode colors. Why: every future screen must follow both themes.
 - Level catalogue and unlock rules live in `src/lib/levels.ts`; pages must use `isLevelUnlocked`/`nextLevelId`. Why: one source of truth for locking.
 - Pages requiring a learner wrap in `RequireProfile`. Why: consistent redirect to onboarding.
+- Quiz content and pass marks live in `src/lib/quizzes.ts`; a quiz-level `passMark` overrides `PASS_MARK` and switches the runner to cumulative retry-of-missed-questions. Why: one source of truth for quiz rules.
