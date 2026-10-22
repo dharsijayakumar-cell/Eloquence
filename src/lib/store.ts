@@ -8,12 +8,19 @@ export interface Profile {
   email?: string | undefined;
   companion: CompanionId;
   createdAt: string;
+  englishLevel?: "beginner" | "elementary" | "intermediate" | "advanced" | undefined;
+  goals?: string[] | undefined;
+  customGoal?: string | undefined;
+  specifics?: string | undefined;
 }
 
 export interface Progress {
   completedLevels: number[];
   xp: number;
   badges: string[];
+  /** Set once, when the certificate is genuinely unlocked. */
+  certificateId?: string | undefined;
+  certificateIssuedAt?: string | undefined;
 }
 
 export interface AppState {
@@ -99,6 +106,12 @@ export const actions = {
   },
   resetAll() {
     setState({ profile: null, progress: EMPTY_PROGRESS });
+  },
+  /** Issues the completion certificate exactly once; later calls are ignored. */
+  issueCertificate(id: string, issuedAt: string) {
+    load();
+    if (state.progress.certificateId) return;
+    setState({ progress: { ...state.progress, certificateId: id, certificateIssuedAt: issuedAt } });
   },
   /** Records a passed level; XP only counts the first completion. */
   completeLevel(levelId: number, xp: number, badge: string) {
