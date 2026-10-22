@@ -5,27 +5,35 @@ export interface Level {
   title: string;
   focus: string;
   tone: LevelTone;
+  /** Unique badge name earned on passing this level. */
+  badge: string;
 }
 
 const T: LevelTone[] = ["coral", "lavender", "sky", "peach", "ink"];
 
 export const LEVELS: Level[] = [
-  ["First Words", "Everyday vocabulary"],
-  ["Sentence Builders", "Basic grammar"],
-  ["Present Moments", "Present tenses"],
-  ["Daily Talk", "Everyday conversation"],
-  ["Stories of the Past", "Past tenses"],
-  ["Word Families", "Vocabulary building"],
-  ["Colourful Idioms", "Common idioms"],
-  ["Looking Ahead", "Future forms"],
-  ["Read Between the Lines", "Comprehension"],
-  ["Phrasal Verbs", "Verb + particle"],
-  ["Polite & Precise", "Formal communication"],
-  ["Conditionals", "If, would, could"],
-  ["Nuance & Tone", "Advanced vocabulary"],
-  ["Fluent Expression", "Idioms in context"],
-  ["Eloquence", "Mastery challenge"],
-].map(([title, focus], i) => ({ id: i + 1, title: title!, focus: focus!, tone: T[i % T.length]! }));
+  ["Wordwood Welcome", "Everyday vocabulary in context", "Wordwood Explorer"],
+  ["Grammar Galaxy", "Core grammar structures", "Grammar Voyager"],
+  ["The Vocabulary Vault", "Building a richer vocabulary", "Vault Keyholder"],
+  ["Idiom Island", "Idioms and everyday expressions", "Island Insider"],
+  ["Sentence Safari", "Crafting clear, natural sentences", "Sentence Scout"],
+  ["The Tense Temple", "Past, present and future tenses", "Tense Keeper"],
+  ["Phrase Potion Lab", "Phrasal verbs and set phrases", "Potion Brewer"],
+  ["The Context Code", "Meaning from context clues", "Code Breaker"],
+  ["Mystery Manuscripts", "Reading comprehension", "Manuscript Sleuth"],
+  ["The Word Detective", "Spelling and word usage", "Chief Detective"],
+  ["The Fluent Forest", "Everyday conversation skills", "Forest Fluent"],
+  ["Riddle Realm", "Nuance, inference and tone", "Riddle Solver"],
+  ["The Expression Express", "Advanced expressions in context", "Express Passenger"],
+  ["The Eloquence Enigma", "Formal and professional English", "Enigma Unravelled"],
+  ["The Crown of Eloquence", "The mastery challenge", "Crowned Eloquent"],
+].map(([title, focus, badge], i) => ({
+  id: i + 1,
+  title: title!,
+  focus: focus!,
+  badge: badge!,
+  tone: T[i % T.length]!,
+}));
 
 export const TOTAL_LEVELS = LEVELS.length;
 
