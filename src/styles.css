@@ -37,6 +37,12 @@
   --color-sky: var(--sky);
   --color-sky-soft: var(--sky-soft);
   --color-cream: var(--cream);
+  --color-rose: var(--rose);
+  --color-rose-soft: var(--rose-soft);
+  --color-gold: var(--gold);
+  --color-on-accent: var(--on-accent);
+  --color-cert-paper: var(--cert-paper);
+  --color-cert-ink: var(--cert-ink);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
@@ -70,6 +76,12 @@
   --lavender-soft: oklch(0.94 0.03 295);
   --sky: oklch(0.6 0.12 240);
   --sky-soft: oklch(0.94 0.03 235);
+  --rose: oklch(0.66 0.1 12);
+  --rose-soft: oklch(0.95 0.025 15);
+  --gold: oklch(0.72 0.11 85);
+  --on-accent: oklch(0.99 0.004 80);
+  --cert-paper: oklch(0.985 0.008 90);
+  --cert-ink: oklch(0.28 0.07 265);
   --destructive: oklch(0.55 0.19 27);
   --destructive-foreground: oklch(0.99 0 0);
   --border: oklch(0.91 0.01 270);
@@ -109,6 +121,8 @@
   --lavender-soft: oklch(0.31 0.06 295);
   --sky: oklch(0.78 0.1 235);
   --sky-soft: oklch(0.3 0.05 240);
+  --rose: oklch(0.78 0.09 15);
+  --rose-soft: oklch(0.32 0.04 15);
   --destructive: oklch(0.7 0.17 25);
   --destructive-foreground: oklch(0.18 0.02 270);
   --border: oklch(0.33 0.035 270);
