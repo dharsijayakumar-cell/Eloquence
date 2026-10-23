@@ -1,12 +1,13 @@
 import { useSyncExternalStore } from "react";
 import type { CompanionId } from "./companions";
+import { hasCompletedJourney, isLevelUnlocked } from "./levels";
 
 export type ThemeName = "warm-light" | "night-shade";
 
 export interface Profile {
   name: string;
   email?: string | undefined;
-  companion: CompanionId;
+  companion: CompanionId | null;
   createdAt: string;
   englishLevel?: "beginner" | "elementary" | "intermediate" | "advanced" | undefined;
   goals?: string[] | undefined;
@@ -27,11 +28,23 @@ export interface AppState {
   profile: Profile | null;
   theme: ThemeName;
   progress: Progress;
+  quizAttempts: Record<number, QuizAttempt>;
+}
+
+export interface QuizAttempt {
+  queue: number[];
+  index: number;
+  picked: number | null;
+  runCorrect: number[];
+  correctIndices: number[];
+  firstAttempt: number | null;
+  roundDone: boolean;
+  done: boolean;
 }
 
 const KEY = "eloquence:v1";
 const EMPTY_PROGRESS: Progress = { completedLevels: [], xp: 0, badges: [] };
-const DEFAULT_STATE: AppState = { profile: null, theme: "warm-light", progress: EMPTY_PROGRESS };
+const DEFAULT_STATE: AppState = { profile: null, theme: "warm-light", progress: EMPTY_PROGRESS, quizAttempts: {} };
 
 let state: AppState = DEFAULT_STATE;
 let loaded = false;
@@ -48,6 +61,7 @@ function load() {
         profile: parsed.profile ?? null,
         theme: parsed.theme === "night-shade" ? "night-shade" : "warm-light",
         progress: { ...EMPTY_PROGRESS, ...parsed.progress },
+        quizAttempts: parsed.quizAttempts ?? {},
       };
     }
   } catch {
@@ -105,21 +119,26 @@ export const actions = {
     setState({ theme });
   },
   resetAll() {
-    setState({ profile: null, progress: EMPTY_PROGRESS });
+    setState({ profile: null, progress: EMPTY_PROGRESS, quizAttempts: {}, theme: "warm-light" });
+  },
+  saveQuizAttempt(levelId: number, attempt: QuizAttempt) {
+    load();
+    setState({ quizAttempts: { ...state.quizAttempts, [levelId]: attempt } });
   },
   /** Issues the completion certificate exactly once; later calls are ignored. */
   issueCertificate(id: string, issuedAt: string) {
     load();
-    if (state.progress.certificateId) return;
+    if (!state.profile || !hasCompletedJourney(state.progress.completedLevels) || state.progress.certificateId) return;
     setState({ progress: { ...state.progress, certificateId: id, certificateIssuedAt: issuedAt } });
   },
   /** Records a passed level; XP only counts the first completion. */
   completeLevel(levelId: number, xp: number, badge: string) {
     load();
     const p = state.progress;
-    if (p.completedLevels.includes(levelId)) return;
+    if (!state.profile || !isLevelUnlocked(levelId, p.completedLevels) || p.completedLevels.includes(levelId)) return;
     setState({
       progress: {
+        ...p,
         completedLevels: [...p.completedLevels, levelId].sort((a, b) => a - b),
         xp: p.xp + xp,
         badges: p.badges.includes(badge) ? p.badges : [...p.badges, badge],

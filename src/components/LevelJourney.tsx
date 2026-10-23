@@ -4,6 +4,7 @@ import { useState } from "react";
 import { LEVELS, isLevelUnlocked, nextLevelId, toneClasses, type Level } from "@/lib/levels";
 import { XP_PER_CORRECT } from "@/lib/quizzes";
 import { cn } from "@/lib/utils";
+import { Button } from "./ui-kit";
 
 type LevelState = "completed" | "current" | "locked";
 
@@ -36,7 +37,7 @@ export function LevelJourney({ completed, interactive }: { completed: number[]; 
             aria-hidden
             className={cn(
               "absolute left-6 top-6 z-10 grid h-12 w-12 -translate-x-1/2 place-items-center rounded-full border font-display text-lg italic transition md:left-1/2",
-              state === "completed" && `${tone.solid} border-transparent text-on-accent`,
+              state === "completed" && `${tone.soft} border-transparent ${tone.text}`,
               state === "current" && `${tone.soft} border-transparent ${tone.text} ring-2 ring-offset-2 ring-offset-background ring-current`,
               state === "locked" && "border-dashed border-border bg-muted text-muted-foreground",
             )}
@@ -60,17 +61,17 @@ export function LevelJourney({ completed, interactive }: { completed: number[]; 
             </p>
             {interactive && lockedNote === level.id && (
               <p role="status" className="rise-in mt-2 rounded-lg bg-muted px-3 py-2 text-xs text-muted-foreground">
-                This level is locked. Complete Level {level.id - 1} to unlock it.
+                {level.id > 3 ? "This level is locked in Review 1. Only Levels 1–3 are playable." : `Complete Level ${level.id - 1} to unlock this level.`}
               </p>
             )}
           </>
         );
 
         const cardCls = cn(
-          "block rounded-2xl border p-4 text-left transition",
+          "block h-auto rounded-lg border-l-2 px-4 py-4 text-left whitespace-normal transition",
           state === "completed" && `${tone.soft} border-transparent`,
-          state === "current" && "border-border bg-card hover:-translate-y-0.5 hover:shadow-lift",
-          state === "locked" && "border-dashed border-border bg-muted/40",
+          state === "current" && "border-primary bg-card hover:-translate-y-0.5 hover:shadow-lift",
+          state === "locked" && "border-dashed border-border bg-muted/30",
         );
 
         return (
@@ -82,7 +83,7 @@ export function LevelJourney({ completed, interactive }: { completed: number[]; 
                   {card}
                 </Link>
               ) : interactive ? (
-                <button
+                <Button variant="ghost"
                   type="button"
                   className={cn(cardCls, "w-full cursor-pointer md:text-right", !left && "md:text-left")}
                   aria-expanded={lockedNote === level.id}
@@ -90,7 +91,7 @@ export function LevelJourney({ completed, interactive }: { completed: number[]; 
                   onClick={() => setLockedNote((n) => (n === level.id ? null : level.id))}
                 >
                   {card}
-                </button>
+                </Button>
               ) : (
                 <div className={cardCls}>{card}</div>
               )}

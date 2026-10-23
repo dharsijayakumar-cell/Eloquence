@@ -70,7 +70,7 @@ function Onboarding() {
     actions.saveProfile({
       name: name.trim(),
       email: email.trim() || undefined,
-      companion: "owl",
+      companion: null,
       englishLevel: englishLevel ?? undefined,
       goals,
       customGoal: wantsOther ? customGoal.trim() || undefined : undefined,
@@ -80,7 +80,7 @@ function Onboarding() {
   };
 
   return (
-    <div className="min-h-screen bg-hero">
+    <div className="min-h-screen">
       <AppHeader />
       <main className="mx-auto max-w-2xl px-5 py-12">
         <div className="rise-in mb-8 flex items-center gap-5">
@@ -114,7 +114,7 @@ function Onboarding() {
           ))}
         </ol>
 
-        <div className="surface rise-in p-6 sm:p-10" key={step}>
+        <div className="rise-in border-t border-border pt-8" key={step}>
           {step === 0 && (
             <section>
               <h2 className="text-2xl font-medium">Let's get to know you.</h2>
@@ -168,14 +168,14 @@ function Onboarding() {
                 {ENGLISH_LEVELS.map((l) => {
                   const active = englishLevel === l.id;
                   return (
-                    <button
+                    <Button variant="ghost"
                       type="button"
                       key={l.id}
                       role="radio"
                       aria-checked={active}
                       onClick={() => { setEnglishLevel(l.id); setErrors({}); }}
                       className={cn(
-                        "flex items-start gap-3 rounded-2xl border bg-card p-4 text-left transition hover:shadow-soft",
+                        "flex h-auto justify-start items-start gap-3 rounded-lg border bg-card p-4 text-left transition hover:shadow-soft",
                         active ? "border-primary ring-2 ring-primary/40" : "border-border",
                       )}
                     >
@@ -186,7 +186,7 @@ function Onboarding() {
                         <span className="block font-semibold">{l.label}</span>
                         <span className="text-sm text-muted-foreground">{l.blurb}</span>
                       </span>
-                    </button>
+                    </Button>
                   );
                 })}
               </div>
@@ -203,12 +203,12 @@ function Onboarding() {
                   const active = goals.includes(g.id);
                   return (
                     <div key={g.id}>
-                      <button
+                      <Button variant="ghost"
                         type="button"
                         aria-pressed={active}
                         onClick={() => toggleGoal(g.id)}
                         className={cn(
-                          "flex w-full items-center gap-3 rounded-2xl border bg-card p-4 text-left transition hover:shadow-soft",
+                          "flex h-auto w-full justify-start items-center gap-3 rounded-lg border bg-card p-4 text-left transition hover:shadow-soft",
                           active ? "border-primary ring-2 ring-primary/40" : "border-border",
                         )}
                       >
@@ -216,7 +216,7 @@ function Onboarding() {
                           {active && <Check className="h-3 w-3 text-primary-foreground" />}
                         </span>
                         <span className="font-medium">{g.label}</span>
-                      </button>
+                      </Button>
                       {g.id === "other" && active && (
                         <input
                           className={cn(fieldCls, "mt-3")}
