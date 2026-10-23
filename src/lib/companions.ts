@@ -31,6 +31,8 @@ export const COMPANIONS: Companion[] = [
 /** The ELOQUENCE mascot. */
 export const MASCOT = { name: "Quill the Owl", image: owl };
 
-export function getCompanion(id: CompanionId | undefined): Companion {
-  return COMPANIONS.find((c) => c.id === id) ?? COMPANIONS[0]!;
+export function getCompanion(id: CompanionId | null | undefined): Companion {
+  const companion = COMPANIONS.find((c) => c.id === id) ?? COMPANIONS[0];
+  if (!companion) throw new Error("ELOQUENCE needs a mascot companion.");
+  return companion;
 }

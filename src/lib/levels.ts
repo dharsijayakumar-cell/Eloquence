@@ -9,9 +9,9 @@ export interface Level {
   badge: string;
 }
 
-const T: LevelTone[] = ["coral", "lavender", "sky", "peach", "ink"];
+const T = ["coral", "lavender", "sky", "peach", "ink"] as const;
 
-export const LEVELS: Level[] = [
+export const LEVELS: Level[] = ([
   ["Wordwood Welcome", "Everyday vocabulary in context", "Wordwood Explorer"],
   ["Grammar Galaxy", "Core grammar structures", "Grammar Voyager"],
   ["The Vocabulary Vault", "Building a richer vocabulary", "Vault Keyholder"],
@@ -27,25 +27,34 @@ export const LEVELS: Level[] = [
   ["The Expression Express", "Advanced expressions in context", "Express Passenger"],
   ["The Eloquence Enigma", "Formal and professional English", "Enigma Unravelled"],
   ["The Crown of Eloquence", "The mastery challenge", "Crowned Eloquent"],
-].map(([title, focus, badge], i) => ({
+] satisfies [string, string, string][]).map(([title, focus, badge], i) => ({
   id: i + 1,
-  title: title!,
-  focus: focus!,
-  badge: badge!,
-  tone: T[i % T.length]!,
+  title,
+  focus,
+  badge,
+  tone: T[i % T.length] ?? "coral",
 }));
 
 export const TOTAL_LEVELS = LEVELS.length;
+export const PLAYABLE_LEVELS = 3;
+
+export function completedLevelCount(completed: number[]): number {
+  return LEVELS.filter((level) => completed.includes(level.id)).length;
+}
+
+export function hasCompletedJourney(completed: number[]): boolean {
+  return LEVELS.every((level) => completed.includes(level.id));
+}
 
 /** A level is unlocked when it's the first level or the previous one is completed. */
 export function isLevelUnlocked(id: number, completed: number[]): boolean {
-  return id === 1 || completed.includes(id - 1);
+  return Number.isInteger(id) && id >= 1 && id <= PLAYABLE_LEVELS && (id === 1 || completed.includes(id - 1));
 }
 
 /** The next level to play: lowest unlocked, not-yet-completed level. */
 export function nextLevelId(completed: number[]): number {
   const next = LEVELS.find((l) => !completed.includes(l.id) && isLevelUnlocked(l.id, completed));
-  return next?.id ?? TOTAL_LEVELS;
+  return next?.id ?? PLAYABLE_LEVELS;
 }
 
 export const toneClasses: Record<LevelTone, { soft: string; text: string; solid: string }> = {
