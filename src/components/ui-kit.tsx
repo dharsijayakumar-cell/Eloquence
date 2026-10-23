@@ -3,10 +3,10 @@ import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-50 disabled:pointer-events-none";
+  "inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-50 disabled:pointer-events-none";
 
 const variants = {
-  primary: "bg-gradient-primary text-primary-foreground shadow-lift hover:-translate-y-0.5 hover:brightness-105",
+  primary: "bg-primary text-primary-foreground shadow-soft hover:-translate-y-0.5 hover:brightness-105",
   soft: "bg-primary-soft text-foreground hover:bg-accent",
   outline: "border border-border bg-card text-foreground hover:bg-muted",
   ghost: "text-foreground hover:bg-muted",
@@ -36,7 +36,7 @@ export function Card({ className, children }: { className?: string; children: Re
 export function Logo() {
   return (
     <Link to="/" className="group inline-flex items-center gap-2" aria-label="ELOQUENCE home">
-      <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-primary font-display text-lg italic text-primary-foreground shadow-soft">
+      <span className="grid h-9 w-9 place-items-center rounded-lg bg-primary font-display text-lg italic text-primary-foreground shadow-soft">
         E
       </span>
       <span className="font-display text-xl font-semibold tracking-[0.18em]">ELOQUENCE</span>
