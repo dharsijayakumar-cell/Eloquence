@@ -13,7 +13,7 @@ export interface CertificateData {
   id: string;
 }
 
-async function buildPdf({ name, date, id }: CertificateData) {
+export async function buildCertificatePdf({ name, date, id }: CertificateData) {
   const { jsPDF } = await import("jspdf");
   const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
   const W = 297;
@@ -49,6 +49,8 @@ async function buildPdf({ name, date, id }: CertificateData) {
 
   doc.setFont("times", "italic");
   doc.setFontSize(30);
+  const nameWidth = doc.getTextWidth(name);
+  if (nameWidth > W - 60) doc.setFontSize(30 * (W - 60) / nameWidth);
   doc.text(name, W / 2, 100, { align: "center" });
 
   doc.setFont("helvetica", "normal");
@@ -69,13 +71,15 @@ async function buildPdf({ name, date, id }: CertificateData) {
 
 /** Generates the certificate as a real landscape A4 PDF and downloads it. */
 export async function downloadCertificatePdf(data: CertificateData): Promise<void> {
-  const doc = await buildPdf(data);
+  const doc = await buildCertificatePdf(data);
   doc.save(`ELOQUENCE-Certificate-${data.id}.pdf`);
 }
 
 /** Opens the certificate PDF in a new tab with the print dialog. */
 export async function printCertificatePdf(data: CertificateData): Promise<void> {
-  const doc = await buildPdf(data);
+  const tab = window.open("", "_blank");
+  if (!tab) throw new Error("Please allow a new tab to print your certificate.");
+  const doc = await buildCertificatePdf(data);
   doc.autoPrint();
-  window.open(doc.output("bloburl"), "_blank");
+  tab.location.href = String(doc.output("bloburl"));
 }
