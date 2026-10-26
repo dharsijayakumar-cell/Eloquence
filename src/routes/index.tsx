@@ -27,7 +27,7 @@ const PILLARS = [
 ];
 
 function Welcome() {
-  const { profile } = useAppState();
+  const { profile, progress } = useAppState();
   const start = profile ? "/dashboard" : "/onboarding";
   const owl = COMPANIONS[0]!;
   const rest = COMPANIONS.slice(1);
