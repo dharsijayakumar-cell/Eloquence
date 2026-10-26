@@ -3,7 +3,7 @@ import { Award, BookOpen, MessageCircle, Sparkles } from "lucide-react";
 import { AppHeader } from "@/components/AppHeader";
 import { btn } from "@/components/ui-kit";
 import { COMPANIONS } from "@/lib/companions";
-import { LEVELS, toneClasses } from "@/lib/levels";
+import { LevelJourney } from "@/components/LevelJourney";
 import { useAppState } from "@/lib/store";
 
 export const Route = createFileRoute("/")({
@@ -100,15 +100,9 @@ function Welcome() {
                 Each level builds on the last — from first words to fluent, nuanced expression. Finish a level to unlock the next and earn XP and badges along the way.
               </p>
             </div>
-            <ol className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-              {LEVELS.map((l) => (
-                <li key={l.id} className="rounded-2xl border border-border bg-card p-4">
-                  <span className={`font-display text-2xl italic ${toneClasses[l.tone].text}`}>{String(l.id).padStart(2, "0")}</span>
-                  <p className="mt-1 font-semibold leading-tight">{l.title}</p>
-                  <p className="text-xs text-muted-foreground">{l.focus}</p>
-                </li>
-              ))}
-            </ol>
+            <div className="mt-12">
+              <LevelJourney completed={profile ? progress.completedLevels : []} interactive={!!profile} />
+            </div>
 
             <div className="mt-12 flex flex-col items-start gap-6 rounded-3xl bg-gradient-primary p-8 text-primary-foreground shadow-lift sm:flex-row sm:items-center sm:p-10">
               <Award className="h-12 w-12 shrink-0" />

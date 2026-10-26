@@ -1,12 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Award, Check, Lock, Medal, Settings, Sparkles, Star } from "lucide-react";
+import { Medal, Settings, Star } from "lucide-react";
+import { CertificateSection } from "@/components/Certificate";
+import { LevelJourney } from "@/components/LevelJourney";
+import { englishLevelLabel, goalLabel, recommendationFor } from "@/lib/recommendations";
 import { AppHeader } from "@/components/AppHeader";
 import { RequireProfile } from "@/components/RequireProfile";
 import { btn, ProgressBar } from "@/components/ui-kit";
 import { getCompanion } from "@/lib/companions";
-import { LEVELS, TOTAL_LEVELS, isLevelUnlocked, nextLevelId, toneClasses } from "@/lib/levels";
+import { TOTAL_LEVELS, nextLevelId } from "@/lib/levels";
 import { useAppState } from "@/lib/store";
-import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/dashboard")({
   head: () => ({
@@ -34,6 +36,10 @@ function Dashboard() {
   const done = progress.completedLevels.length;
   const pct = (done / TOTAL_LEVELS) * 100;
   const next = nextLevelId(progress.completedLevels);
+  const goals = [
+    ...(profile.goals ?? []).filter((g) => g !== "other").map(goalLabel),
+    ...(profile.customGoal ? [profile.customGoal] : []),
+  ];
 
   return (
     <div className="min-h-screen">
@@ -94,75 +100,41 @@ function Dashboard() {
           </div>
         </section>
 
-        {/* Levels */}
-        <section className="surface p-6 sm:p-8">
-          <div className="mb-6 flex items-end justify-between gap-4">
-            <div>
-              <h2 className="text-2xl font-medium">Learning levels</h2>
-              <p className="text-sm text-muted-foreground">Complete a level to unlock the next.</p>
-            </div>
+        {/* Learning plan */}
+        <section className="surface grid gap-6 p-6 sm:grid-cols-[1fr_1.4fr] sm:p-8">
+          <div>
+            <p className="text-sm font-semibold text-muted-foreground">Your English level</p>
+            <p className="mt-1 font-display text-2xl">{englishLevelLabel(profile.englishLevel) ?? "Not set"}</p>
+            <p className="mt-4 text-sm font-semibold text-muted-foreground">Recommended for you</p>
+            <p className="mt-1 text-foreground">{recommendationFor(profile)}</p>
           </div>
-          <ol className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-            {LEVELS.map((l) => {
-              const completed = progress.completedLevels.includes(l.id);
-              const unlocked = isLevelUnlocked(l.id, progress.completedLevels);
-              const tone = toneClasses[l.tone];
-              const inner = (
-                <>
-                  <div className="flex items-center justify-between">
-                    <span className={cn("font-display text-2xl italic", unlocked ? tone.text : "text-muted-foreground")}>
-                      {String(l.id).padStart(2, "0")}
-                    </span>
-                    {completed ? (
-                      <span className="grid h-7 w-7 place-items-center rounded-full bg-primary text-primary-foreground"><Check className="h-4 w-4" /></span>
-                    ) : !unlocked ? (
-                      <Lock className="h-4 w-4 text-muted-foreground" />
-                    ) : (
-                      <span className="rounded-full bg-coral-soft px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-coral">Up next</span>
-                    )}
-                  </div>
-                  <p className="mt-2 font-semibold leading-tight">{l.title}</p>
-                  <p className="text-xs text-muted-foreground">{l.focus}</p>
-                </>
-              );
-              return (
-                <li key={l.id}>
-                  {unlocked ? (
-                    <Link
-                      to="/levels/$levelId"
-                      params={{ levelId: String(l.id) }}
-                      className={cn("block h-full rounded-2xl border border-border p-4 transition hover:-translate-y-1 hover:shadow-lift", tone.soft)}
-                    >
-                      {inner}
-                    </Link>
-                  ) : (
-                    <div className="h-full rounded-2xl border border-dashed border-border bg-muted/50 p-4 opacity-75" aria-label={`Level ${l.id} locked`}>
-                      {inner}
-                    </div>
-                  )}
-                </li>
-              );
-            })}
-          </ol>
+          <div>
+            <p className="text-sm font-semibold text-muted-foreground">Your goals</p>
+            {goals.length ? (
+              <ul className="mt-2 flex flex-wrap gap-2">
+                {goals.map((g) => (
+                  <li key={g} className="rounded-full bg-sky-soft px-3 py-1 text-sm text-foreground">{g}</li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-1 text-sm text-muted-foreground">No goals chosen yet.</p>
+            )}
+            <Link to="/profile" className="mt-3 inline-block text-sm font-medium text-primary underline-offset-4 hover:underline">
+              Edit level and goals
+            </Link>
+          </div>
         </section>
 
-        {/* Certificate */}
-        <section className="surface grid items-center gap-6 p-6 sm:grid-cols-[auto_1fr] sm:p-8">
-          <span className="grid h-16 w-16 place-items-center rounded-2xl bg-gradient-primary text-primary-foreground shadow-lift">
-            <Award className="h-8 w-8" />
-          </span>
-          <div>
-            <h2 className="text-2xl font-medium">Certificate of completion</h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Complete all 15 levels of ELOQUENCE to unlock your personalised e-certificate of completion.
-            </p>
-            <ProgressBar value={pct} className="mt-4" />
-            <p className="mt-2 flex items-center gap-1.5 text-sm text-muted-foreground">
-              <Sparkles className="h-3.5 w-3.5 text-coral" />
-              {TOTAL_LEVELS - done === 0 ? "Unlocked!" : `${TOTAL_LEVELS - done} levels to go`}
-            </p>
+        {/* Levels */}
+        <section className="surface p-6 sm:p-8">
+          <div className="mb-8">
+            <h2 className="text-2xl font-medium">Your learning journey</h2>
+            <p className="text-sm text-muted-foreground">Pass a level with 8 of 10 to unlock the next.</p>
           </div>
+          <LevelJourney completed={progress.completedLevels} interactive />
         </section>
+
+        <CertificateSection />
       </main>
     </div>
   );
