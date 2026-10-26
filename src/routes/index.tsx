@@ -4,6 +4,7 @@ import { AppHeader } from "@/components/AppHeader";
 import { btn } from "@/components/ui-kit";
 import { COMPANIONS } from "@/lib/companions";
 import { LevelJourney } from "@/components/LevelJourney";
+import { toneClasses } from "@/lib/levels";
 import { useAppState } from "@/lib/store";
 
 export const Route = createFileRoute("/")({
