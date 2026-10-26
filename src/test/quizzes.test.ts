@@ -5,10 +5,10 @@ describe("quizzes", () => {
   it("levels 1-3 are playable", () => {
     expect(Object.keys(QUIZZES).map(Number)).toEqual([1, 2, 3]);
   });
-  it("passing needs 4 of 5 by default", () => {
-    expect(PASS_MARK).toBe(4);
-    expect(hasPassed(4)).toBe(true);
-    expect(hasPassed(3)).toBe(false);
+  it("passing needs 8 of 10 by default", () => {
+    expect(PASS_MARK).toBe(8);
+    expect(hasPassed(8)).toBe(true);
+    expect(hasPassed(7)).toBe(false);
   });
 });
 
@@ -44,10 +44,10 @@ describe("level 1", () => {
     ];
     expect(quiz.questions.map((q) => q.options[q.answer])).toEqual(expected);
   });
-  it("levels 2-3 are unchanged at 4 of 5", () => {
-    expect(QUIZZES[2]!.passMark).toBeUndefined();
-    expect(QUIZZES[3]!.passMark).toBeUndefined();
-    expect(QUIZZES[2]!.questions).toHaveLength(5);
-    expect(QUIZZES[3]!.questions).toHaveLength(5);
+  it("levels 2-3 also have 10 questions and pass at 8", () => {
+    for (const id of [2, 3]) {
+      expect(QUIZZES[id]!.passMark).toBe(8);
+      expect(QUIZZES[id]!.questions).toHaveLength(10);
+    }
   });
 });
