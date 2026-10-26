@@ -47,14 +47,14 @@ export function LevelJourney({ completed, interactive }: { completed: number[]; 
 
         const card = (
           <>
-            <div className="flex items-center gap-2">
+            <div className={cn("flex items-center gap-2", left && "md:flex-row-reverse md:justify-start")}>
               <p className={cn("font-semibold leading-tight", state === "locked" && "text-muted-foreground")}>{level.title}</p>
               {isNext && state === "current" && (
                 <span className="rounded-full bg-coral-soft px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-coral">Up next</span>
               )}
             </div>
             <p className="mt-0.5 text-xs text-muted-foreground">{level.focus}</p>
-            <p className={cn("mt-2 flex items-center gap-1.5 text-xs font-medium", state === "locked" ? "text-muted-foreground" : tone.text)}>
+            <p className={cn("mt-2 flex items-center gap-1.5", left && "md:justify-end", "text-xs font-medium", state === "locked" ? "text-muted-foreground" : tone.text)}>
               <Medal className="h-3.5 w-3.5" />
               {10 * XP_PER_CORRECT} XP · {level.badge}
             </p>
