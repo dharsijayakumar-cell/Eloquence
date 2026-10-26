@@ -21,10 +21,6 @@ export function hasPassed(correct: number, passMark: number = PASS_MARK): boolea
   return correct >= passMark;
 }
 
-export function missedQuestionIndices(total: number, correct: ReadonlySet<number>): number[] {
-  return Array.from({ length: total }, (_, index) => index).filter((index) => !correct.has(index));
-}
-
 export const QUIZZES: Record<number, Quiz> = {
   1: {
     levelId: 1,

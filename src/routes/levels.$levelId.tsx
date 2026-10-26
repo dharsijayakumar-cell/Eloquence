@@ -1,12 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Check, Lock, RotateCcw, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { AppHeader } from "@/components/AppHeader";
 import { RequireProfile } from "@/components/RequireProfile";
 import { btn, Button, ProgressBar } from "@/components/ui-kit";
 import { getCompanion } from "@/lib/companions";
 import { LEVELS, isLevelUnlocked, toneClasses, type Level } from "@/lib/levels";
-import { PASS_MARK, QUIZZES, XP_PER_CORRECT, hasPassed, missedQuestionIndices, type Quiz } from "@/lib/quizzes";
+import { PASS_MARK, QUIZZES, XP_PER_CORRECT, hasPassed, type Quiz } from "@/lib/quizzes";
 import { actions, useAppState } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
@@ -53,7 +53,7 @@ function LevelPage() {
       <div className="mt-6">
         {!unlocked ? (
           <Note img={companion.image}>
-            <span className="flex items-center gap-2"><Lock className="h-4 w-4" /> {level.id > 3 ? "This milestone is locked in Review 1. Levels 1–3 are playable." : `Complete Level ${level.id - 1} to unlock this level.`}</span>
+            <span className="flex items-center gap-2"><Lock className="h-4 w-4" /> Complete Level {level.id - 1} to unlock this level.</span>
           </Note>
         ) : quiz ? (
           <QuizRunner key={level.id} quiz={quiz} level={level} companionName={companion.name} alreadyCompleted={progress.completedLevels.includes(level.id)} />
@@ -68,26 +68,22 @@ function LevelPage() {
 }
 
 function QuizRunner({ quiz, level, companionName, alreadyCompleted }: { quiz: Quiz; level: Level; companionName: string; alreadyCompleted: boolean }) {
-  const { quizAttempts } = useAppState();
-  const saved = quizAttempts[level.id];
-  const cumulativeMode = true;
+  // Quizzes with an explicit passMark (Level 1) score cumulatively: retries
+  // contain only the questions answered incorrectly, and the first-attempt
+  // score is preserved separately. Other quizzes keep the original full-retry flow.
+  const cumulativeMode = quiz.passMark != null;
   const passMark = quiz.passMark ?? PASS_MARK;
   const total = quiz.questions.length;
-  const [queue, setQueue] = useState<number[]>(() => saved?.queue ?? quiz.questions.map((_, idx) => idx));
-  const [i, setI] = useState(saved?.index ?? 0);
-  const [picked, setPicked] = useState<number | null>(saved?.picked ?? null);
-  const [runCorrect, setRunCorrect] = useState<number[]>(saved?.runCorrect ?? []);
-  const [correctSet, setCorrectSet] = useState<ReadonlySet<number>>(new Set(saved?.correctIndices ?? []));
-  const [firstAttempt, setFirstAttempt] = useState<number | null>(saved?.firstAttempt ?? null);
-  const [roundDone, setRoundDone] = useState(saved?.roundDone ?? false);
-  const [done, setDone] = useState(saved?.done ?? false);
+  const [queue, setQueue] = useState<number[]>(() => quiz.questions.map((_, idx) => idx));
+  const [i, setI] = useState(0);
+  const [picked, setPicked] = useState<number | null>(null);
+  const [runCorrect, setRunCorrect] = useState<number[]>([]);
+  const [correctSet, setCorrectSet] = useState<ReadonlySet<number>>(new Set());
+  const [firstAttempt, setFirstAttempt] = useState<number | null>(null);
+  const [roundDone, setRoundDone] = useState(false);
+  const [done, setDone] = useState(false);
   const tone = toneClasses[level.tone];
-  const questionIndex = queue[i];
-  const q = questionIndex === undefined ? undefined : quiz.questions[questionIndex];
-
-  useEffect(() => {
-    actions.saveQuizAttempt(level.id, { queue, index: i, picked, runCorrect, correctIndices: [...correctSet], firstAttempt, roundDone, done });
-  }, [level.id, queue, i, picked, runCorrect, correctSet, firstAttempt, roundDone, done]);
+  const q = quiz.questions[queue[i]!]!;
 
   const restart = () => {
     setQueue(quiz.questions.map((_, idx) => idx));
@@ -95,7 +91,7 @@ function QuizRunner({ quiz, level, companionName, alreadyCompleted }: { quiz: Qu
     setFirstAttempt(null); setRoundDone(false); setDone(false);
   };
   const retryMissed = () => {
-    setQueue(missedQuestionIndices(total, correctSet));
+    setQueue(quiz.questions.map((_, idx) => idx).filter((idx) => !correctSet.has(idx)));
     setI(0); setPicked(null); setRunCorrect([]); setRoundDone(false);
   };
 
@@ -113,7 +109,7 @@ function QuizRunner({ quiz, level, companionName, alreadyCompleted }: { quiz: Qu
         )}
         <p className="mt-3 text-muted-foreground">
           {passed
-            ? `Brilliant! The “${quiz.badge}” badge is yours. Rewards are saved once per level; reviewing won't add duplicate XP. ${companionName} is cheering.`
+            ? `Brilliant! You earned ${correctSet.size * XP_PER_CORRECT} XP and the “${quiz.badge}” badge. ${companionName} is cheering.`
             : `You need ${passMark} correct answers to pass. ${companionName} believes you can do it — try again.`}
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
@@ -149,9 +145,9 @@ function QuizRunner({ quiz, level, companionName, alreadyCompleted }: { quiz: Qu
   }
 
   const choose = (idx: number) => {
-    if (picked !== null || !q || questionIndex === undefined) return;
+    if (picked !== null) return;
     setPicked(idx);
-    if (idx === q.answer) setRunCorrect((r) => [...r, questionIndex]);
+    if (idx === q.answer) setRunCorrect((r) => [...r, queue[i]!]);
   };
   const advance = () => {
     if (i + 1 < queue.length) { setI(i + 1); setPicked(null); return; }
@@ -169,8 +165,6 @@ function QuizRunner({ quiz, level, companionName, alreadyCompleted }: { quiz: Qu
     }
   };
 
-  if (!q) return <Button onClick={restart}>Restart level</Button>;
-
   return (
     <div className="surface p-6 sm:p-8">
       <div className="mb-2 flex justify-between text-sm text-muted-foreground">
@@ -184,12 +178,12 @@ function QuizRunner({ quiz, level, companionName, alreadyCompleted }: { quiz: Qu
           const isAnswer = idx === q.answer;
           const state = picked === null ? "idle" : isAnswer ? "right" : idx === picked ? "wrong" : "dim";
           return (
-            <Button variant="ghost"
+            <button
               key={o}
               onClick={() => choose(idx)}
               disabled={picked !== null}
               className={cn(
-                "flex h-auto min-h-14 items-center justify-between rounded-lg border p-4 text-left font-medium transition",
+                "flex items-center justify-between rounded-2xl border p-4 text-left font-medium transition",
                 state === "idle" && "border-border bg-card hover:-translate-y-0.5 hover:shadow-soft",
                 state === "right" && "border-transparent bg-sky-soft text-foreground ring-2 ring-sky",
                 state === "wrong" && "border-transparent bg-coral-soft ring-2 ring-coral",
@@ -199,7 +193,7 @@ function QuizRunner({ quiz, level, companionName, alreadyCompleted }: { quiz: Qu
               {o}
               {state === "right" && <Check className="h-5 w-5 text-sky" />}
               {state === "wrong" && <X className="h-5 w-5 text-coral" />}
-            </Button>
+            </button>
           );
         })}
       </div>

@@ -27,7 +27,7 @@ export function AppHeader() {
               className="flex items-center gap-2 rounded-full border border-border bg-card py-1 pl-1 pr-3 text-sm font-medium transition hover:bg-muted"
               aria-label="Profile and settings"
             >
-              {profile.companion ? <img src={getCompanion(profile.companion).image} alt="" className="h-8 w-8 rounded-full bg-primary-soft object-contain" /> : <span className="grid h-8 w-8 place-items-center rounded-full bg-primary-soft text-primary">{profile.name.charAt(0).toUpperCase()}</span>}
+              <img src={getCompanion(profile.companion).image} alt="" className="h-8 w-8 rounded-full bg-primary-soft object-contain" />
               <span className="max-w-24 truncate">{profile.name}</span>
             </Link>
           )}

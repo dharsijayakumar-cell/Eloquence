@@ -6,7 +6,6 @@ import { AppHeader } from "@/components/AppHeader";
 import { ProfileForm } from "@/components/ProfileForm";
 import { RequireProfile } from "@/components/RequireProfile";
 import { Button } from "@/components/ui-kit";
-import { AlertDialog, AlertDialogContent, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from "@/components/ui/alert-dialog";
 import { actions, useAppState } from "@/lib/store";
 
 export const Route = createFileRoute("/profile")({
@@ -40,14 +39,14 @@ function ProfilePage() {
         <h1 className="text-3xl font-medium sm:text-4xl">Profile & settings</h1>
         <p className="mt-1 text-muted-foreground">Update your details, switch companions or change the theme.</p>
 
-        <div className="mt-8 border-t border-border pt-8">
+        <div className="surface mt-8 p-6 sm:p-10">
           <ProfileForm
-            initial={{ name: profile.name, email: profile.email ?? "", companion: profile.companion, theme, englishLevel: profile.englishLevel, goals: profile.goals ?? [], customGoal: profile.customGoal ?? "", specifics: profile.specifics ?? "" }}
+            initial={{ name: profile.name, email: profile.email ?? "", companion: profile.companion, theme }}
             submitLabel="Save changes"
             onThemePreview={(t) => actions.setTheme(t)}
             onSubmit={(v) => {
               actions.setTheme(v.theme);
-              actions.saveProfile({ ...profile, name: v.name, email: v.email || undefined, companion: v.companion, englishLevel: v.englishLevel, goals: v.goals, customGoal: v.goals.includes("other") ? v.customGoal.trim() || undefined : undefined, specifics: v.specifics.trim() || undefined });
+              actions.saveProfile({ ...profile, name: v.name, email: v.email || undefined, companion: v.companion });
               setSaved(true);
               setTimeout(() => setSaved(false), 2500);
             }}
@@ -59,21 +58,27 @@ function ProfilePage() {
           )}
         </div>
 
-        <div className="mt-10 border-t border-border pt-8">
+        <div className="surface mt-6 p-6 sm:p-8">
           <h2 className="text-xl font-medium">Start over</h2>
           <p className="mt-1 text-sm text-muted-foreground">Remove your profile and progress from this device.</p>
           <div className="mt-4 flex flex-wrap gap-3">
-            <Button variant="outline" onClick={() => setConfirmReset(true)}>Reset profile</Button>
-            <AlertDialog open={confirmReset} onOpenChange={setConfirmReset}>
-              <AlertDialogContent>
-                <AlertDialogTitle>Reset your ELOQUENCE journey?</AlertDialogTitle>
-                <AlertDialogDescription>This clears your locally saved ELOQUENCE profile, learning progress, XP, badges and theme preference. Other websites and browser data are not affected.</AlertDialogDescription>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>Cancel</AlertDialogCancel>
-                  <AlertDialogAction onClick={() => { actions.resetAll(); navigate({ to: "/onboarding" }); }}>Yes, erase everything</AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
+            {confirmReset ? (
+              <>
+                <Button
+                  variant="outline"
+                  className="border-destructive text-destructive"
+                  onClick={() => {
+                    actions.resetAll();
+                    navigate({ to: "/" });
+                  }}
+                >
+                  Yes, erase everything
+                </Button>
+                <Button variant="ghost" onClick={() => setConfirmReset(false)}>Cancel</Button>
+              </>
+            ) : (
+              <Button variant="outline" onClick={() => setConfirmReset(true)}>Reset profile</Button>
+            )}
           </div>
         </div>
       </main>

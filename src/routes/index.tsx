@@ -1,11 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { BookOpen, MessageCircle, Sparkles } from "lucide-react";
+import { Award, BookOpen, MessageCircle, Sparkles } from "lucide-react";
 import { AppHeader } from "@/components/AppHeader";
 import { btn } from "@/components/ui-kit";
-import { COMPANIONS, MASCOT } from "@/lib/companions";
-import { LevelJourney } from "@/components/LevelJourney";
-import { CertificateSection } from "@/components/Certificate";
-import { toneClasses } from "@/lib/levels";
+import { COMPANIONS } from "@/lib/companions";
+import { LEVELS, toneClasses } from "@/lib/levels";
 import { useAppState } from "@/lib/store";
 
 export const Route = createFileRoute("/")({
@@ -29,16 +27,17 @@ const PILLARS = [
 ];
 
 function Welcome() {
-  const { profile, progress } = useAppState();
+  const { profile } = useAppState();
   const start = profile ? "/dashboard" : "/onboarding";
-  const rest = COMPANIONS;
+  const owl = COMPANIONS[0]!;
+  const rest = COMPANIONS.slice(1);
 
   return (
     <div className="min-h-screen">
       <AppHeader />
       <main>
-        <section className="relative overflow-hidden">
-          <div className="mx-auto grid max-w-6xl items-center gap-8 px-5 py-12 md:grid-cols-[1.5fr_0.5fr] md:py-14">
+        <section className="relative overflow-hidden bg-hero">
+          <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-16 md:grid-cols-[1.05fr_1fr] md:py-24">
             <div className="rise-in">
               <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-border bg-card/70 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-primary">
                 15 levels · one journey
@@ -57,16 +56,32 @@ function Welcome() {
               </div>
             </div>
 
-            <div className="mx-auto grid w-full max-w-64 grid-cols-4 gap-4 md:grid-cols-2">
-              {rest.map((c) => <img key={c.id} src={c.image} alt={c.id === "owl" ? MASCOT.name : c.name} width={80} height={80} className="mx-auto h-14 w-14 object-contain md:h-16 md:w-16" />)}
+            <div className="relative mx-auto aspect-square w-full max-w-md">
+              <div className="absolute inset-6 rounded-full bg-card/60 shadow-lift" />
+              <img src={owl.image} alt="Quill the Owl, the ELOQUENCE mascot" width={816} height={816} className="float-slow absolute inset-[18%] h-[64%] w-[64%] object-contain drop-shadow-xl" />
+              {rest.map((c, i) => {
+                const angle = (i / rest.length) * Math.PI * 2 - Math.PI / 2;
+                const x = 50 + Math.cos(angle) * 46;
+                const y = 50 + Math.sin(angle) * 46;
+                return (
+                  <img
+                    key={c.id}
+                    src={c.image}
+                    alt={c.name}
+                    loading="lazy"
+                    className="float-slow absolute h-[20%] w-[20%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-border bg-card object-contain p-1.5 shadow-soft"
+                    style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${i * 0.4}s` }}
+                  />
+                );
+              })}
             </div>
           </div>
         </section>
 
-        <section className="mx-auto max-w-6xl px-5 py-10">
+        <section className="mx-auto max-w-6xl px-5 py-20">
           <div className="grid gap-5 md:grid-cols-3">
             {PILLARS.map(({ Icon, title, text, tone }) => (
-              <div key={title} className="border-t border-border py-6">
+              <div key={title} className="surface p-7 transition hover:-translate-y-1 hover:shadow-lift">
                 <span className={`mb-5 grid h-12 w-12 place-items-center rounded-2xl ${toneClasses[tone].soft} ${toneClasses[tone].text}`}>
                   <Icon className="h-5 w-5" />
                 </span>
@@ -77,7 +92,7 @@ function Welcome() {
           </div>
         </section>
 
-        <section id="journey" className="bg-muted/30 py-12">
+        <section id="journey" className="bg-cream py-20">
           <div className="mx-auto max-w-6xl px-5">
             <div className="max-w-2xl">
               <h2 className="text-3xl font-medium sm:text-4xl">The 15-level journey</h2>
@@ -85,8 +100,25 @@ function Welcome() {
                 Each level builds on the last — from first words to fluent, nuanced expression. Finish a level to unlock the next and earn XP and badges along the way.
               </p>
             </div>
-            <div className="mt-10"><LevelJourney completed={progress.completedLevels} interactive={!!profile} /></div>
-            <CertificateSection />
+            <ol className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+              {LEVELS.map((l) => (
+                <li key={l.id} className="rounded-2xl border border-border bg-card p-4">
+                  <span className={`font-display text-2xl italic ${toneClasses[l.tone].text}`}>{String(l.id).padStart(2, "0")}</span>
+                  <p className="mt-1 font-semibold leading-tight">{l.title}</p>
+                  <p className="text-xs text-muted-foreground">{l.focus}</p>
+                </li>
+              ))}
+            </ol>
+
+            <div className="mt-12 flex flex-col items-start gap-6 rounded-3xl bg-gradient-primary p-8 text-primary-foreground shadow-lift sm:flex-row sm:items-center sm:p-10">
+              <Award className="h-12 w-12 shrink-0" />
+              <p className="flex-1 font-display text-xl leading-snug sm:text-2xl">
+                Complete all 15 levels of ELOQUENCE to unlock your personalised e-certificate of completion.
+              </p>
+              <Link to={start} className={btn("outline", "lg", "shrink-0")}>
+                {profile ? "Continue Learning" : "Start Learning"}
+              </Link>
+            </div>
           </div>
         </section>
       </main>
