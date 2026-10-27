@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render } from "@testing-library/react";
+import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { QUIZZES } from "@/lib/quizzes";
 
@@ -36,7 +36,9 @@ describe("correct-answer celebration", () => {
     expect(burst).not.toBeNull();
     fireEvent.click(answer);
     expect(page.container.querySelector("[data-quiz-celebration]")).toBe(burst);
-    page.rerender(<Route.options.component />);
+    const Component = Route.options.component;
+    if (!Component) throw new Error("Quiz page is missing");
+    page.rerender(<Component />);
     expect(page.container.querySelector("[data-quiz-celebration]")).toBe(burst);
   });
 
@@ -62,9 +64,8 @@ describe("correct-answer celebration", () => {
     vi.useFakeTimers();
     const page = render(<CorrectAnswerCelebration />);
     expect(page.container.querySelector("[data-quiz-celebration]")).not.toBeNull();
-    // act flushes the timer's state update without waiting in real time.
-    fireEvent.animationEnd(page.container);
-    vi.advanceTimersByTime(1700);
+    act(() => vi.advanceTimersByTime(1700));
+    expect(page.container.querySelector("[data-quiz-celebration]")).toBeNull();
   });
 
   it("omits motion when reduced motion is requested", () => {
