@@ -30,7 +30,9 @@ describe("correct-answer celebration", () => {
     const quiz = QUIZZES[1];
     const question = quiz?.questions[0];
     if (!question) throw new Error("Missing question");
-    const answer = page.getByRole("button", { name: question.options[question.answer] });
+    const answerName = question.options[question.answer];
+    if (answerName === undefined) throw new Error("Missing answer");
+    const answer = page.getByRole("button", { name: answerName });
     fireEvent.click(answer);
     const burst = page.container.querySelector("[data-quiz-celebration]");
     expect(burst).not.toBeNull();
@@ -47,14 +49,18 @@ describe("correct-answer celebration", () => {
     const quiz = QUIZZES[1];
     if (!quiz) throw new Error("Missing quiz");
     for (const question of quiz.questions) {
-      fireEvent.click(page.getByRole("button", { name: question.options[(question.answer + 1) % question.options.length] }));
+      const wrongAnswer = question.options[(question.answer + 1) % question.options.length];
+      if (wrongAnswer === undefined) throw new Error("Missing incorrect option");
+      fireEvent.click(page.getByRole("button", { name: wrongAnswer }));
       expect(page.container.querySelector("[data-quiz-celebration]")).toBeNull();
       fireEvent.click(page.getByRole("button", { name: /Next question|See results/ }));
     }
     fireEvent.click(page.getByRole("button", { name: "Retry missed questions" }));
     const question = quiz.questions[0];
     if (!question) throw new Error("Missing question");
-    fireEvent.click(page.getByRole("button", { name: question.options[question.answer] }));
+    const answerName = question.options[question.answer];
+    if (answerName === undefined) throw new Error("Missing answer");
+    fireEvent.click(page.getByRole("button", { name: answerName }));
     expect(page.container.querySelector("[data-quiz-celebration]")).not.toBeNull();
     fireEvent.click(page.getByRole("button", { name: "Next question" }));
     expect(page.getByText("Question 2 of 10")).toBeInTheDocument();
