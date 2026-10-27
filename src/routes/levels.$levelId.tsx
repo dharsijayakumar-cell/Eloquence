@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Check, Lock, RotateCcw, X } from "lucide-react";
 import { useState } from "react";
 import { AppHeader } from "@/components/AppHeader";
+import { CorrectAnswerCelebration } from "@/components/CorrectAnswerCelebration";
 import { RequireProfile } from "@/components/RequireProfile";
 import { btn, Button, ProgressBar } from "@/components/ui-kit";
 import { getCompanion } from "@/lib/companions";
@@ -82,6 +83,7 @@ function QuizRunner({ quiz, level, companionName, alreadyCompleted }: { quiz: Qu
   const [firstAttempt, setFirstAttempt] = useState<number | null>(null);
   const [roundDone, setRoundDone] = useState(false);
   const [done, setDone] = useState(false);
+  const [celebration, setCelebration] = useState(0);
   const tone = toneClasses[level.tone];
   const q = quiz.questions[queue[i]!]!;
 
@@ -147,7 +149,10 @@ function QuizRunner({ quiz, level, companionName, alreadyCompleted }: { quiz: Qu
   const choose = (idx: number) => {
     if (picked !== null) return;
     setPicked(idx);
-    if (idx === q.answer) setRunCorrect((r) => [...r, queue[i]!]);
+    if (idx === q.answer) {
+      setRunCorrect((r) => [...r, queue[i]!]);
+      setCelebration((burst) => burst + 1);
+    }
   };
   const advance = () => {
     if (i + 1 < queue.length) { setI(i + 1); setPicked(null); return; }
@@ -167,6 +172,7 @@ function QuizRunner({ quiz, level, companionName, alreadyCompleted }: { quiz: Qu
 
   return (
     <div className="surface p-6 sm:p-8">
+      {celebration > 0 && <CorrectAnswerCelebration key={celebration} />}
       <div className="mb-2 flex justify-between text-sm text-muted-foreground">
         <span>Question {i + 1} of {queue.length}</span>
         <span>{cumulativeMode ? `${correctSet.size + runCorrect.length} / ${total}` : runCorrect.length} correct</span>

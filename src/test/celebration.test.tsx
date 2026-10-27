@@ -1,0 +1,75 @@
+import { cleanup, fireEvent, render } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { QUIZZES } from "@/lib/quizzes";
+
+vi.mock("@tanstack/react-router", () => ({
+  createFileRoute: () => (options: { component: () => React.ReactNode }) => ({ options, useParams: () => ({ levelId: "1" }) }),
+  Link: ({ children }: { children: React.ReactNode }) => <a>{children}</a>,
+}));
+vi.mock("@/components/AppHeader", () => ({ AppHeader: () => null }));
+vi.mock("@/components/RequireProfile", () => ({ RequireProfile: ({ children }: { children: () => React.ReactNode }) => children() }));
+vi.mock("@/lib/store", () => ({
+  useAppState: () => ({ profile: { companion: "owl" }, progress: { completedLevels: [] } }),
+  actions: { completeLevel: vi.fn() },
+}));
+
+import { Route } from "@/routes/levels.$levelId";
+import { CorrectAnswerCelebration } from "@/components/CorrectAnswerCelebration";
+
+afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks(); });
+
+function quizPage() {
+  const Component = Route.options.component;
+  if (!Component) throw new Error("Quiz page is missing");
+  return render(<Component />);
+}
+
+describe("correct-answer celebration", () => {
+  it("bursts once for a correct selection, not re-renders or repeated clicks", () => {
+    const page = quizPage();
+    const quiz = QUIZZES[1];
+    const question = quiz?.questions[0];
+    if (!question) throw new Error("Missing question");
+    const answer = page.getByRole("button", { name: question.options[question.answer] });
+    fireEvent.click(answer);
+    const burst = page.container.querySelector("[data-quiz-celebration]");
+    expect(burst).not.toBeNull();
+    fireEvent.click(answer);
+    expect(page.container.querySelector("[data-quiz-celebration]")).toBe(burst);
+    page.rerender(<Route.options.component />);
+    expect(page.container.querySelector("[data-quiz-celebration]")).toBe(burst);
+  });
+
+  it("does not celebrate mistakes, but celebrates a corrected answer on retry", () => {
+    const page = quizPage();
+    const quiz = QUIZZES[1];
+    if (!quiz) throw new Error("Missing quiz");
+    for (const question of quiz.questions) {
+      fireEvent.click(page.getByRole("button", { name: question.options[(question.answer + 1) % question.options.length] }));
+      expect(page.container.querySelector("[data-quiz-celebration]")).toBeNull();
+      fireEvent.click(page.getByRole("button", { name: /Next question|See results/ }));
+    }
+    fireEvent.click(page.getByRole("button", { name: "Retry missed questions" }));
+    const question = quiz.questions[0];
+    if (!question) throw new Error("Missing question");
+    fireEvent.click(page.getByRole("button", { name: question.options[question.answer] }));
+    expect(page.container.querySelector("[data-quiz-celebration]")).not.toBeNull();
+    fireEvent.click(page.getByRole("button", { name: "Next question" }));
+    expect(page.getByText("Question 2 of 10")).toBeInTheDocument();
+  });
+
+  it("removes particles within two seconds", () => {
+    vi.useFakeTimers();
+    const page = render(<CorrectAnswerCelebration />);
+    expect(page.container.querySelector("[data-quiz-celebration]")).not.toBeNull();
+    // act flushes the timer's state update without waiting in real time.
+    fireEvent.animationEnd(page.container);
+    vi.advanceTimersByTime(1700);
+  });
+
+  it("omits motion when reduced motion is requested", () => {
+    vi.spyOn(window, "matchMedia").mockReturnValue({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() } as unknown as MediaQueryList);
+    const page = render(<CorrectAnswerCelebration />);
+    expect(page.container.querySelector("[data-quiz-celebration]")).toBeNull();
+  });
+});

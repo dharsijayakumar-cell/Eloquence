@@ -16,3 +16,4 @@
 - Level catalogue and unlock rules live in `src/lib/levels.ts`; pages must use `isLevelUnlocked`/`nextLevelId`. Why: one source of truth for locking.
 - Pages requiring a learner wrap in `RequireProfile`. Why: consistent redirect to onboarding.
 - Quiz content and pass marks live in `src/lib/quizzes.ts`; a quiz-level `passMark` overrides `PASS_MARK` and switches the runner to cumulative retry-of-missed-questions. Why: one source of truth for quiz rules.
+- Correct-answer celebrations mount from the quiz selection event, with transient state and gutter-only CSS in `CorrectAnswerCelebration`; never tie them to scoring or persisted progress. Why: retries celebrate once without changing learning rules.
