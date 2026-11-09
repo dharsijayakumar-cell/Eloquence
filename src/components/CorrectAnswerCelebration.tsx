@@ -29,14 +29,14 @@ export function CorrectAnswerCelebration() {
     <div className="quiz-celebration" aria-hidden="true" data-quiz-celebration="">
       {!reduced && (["left", "right"] as const).map((side) => (
         <div key={side} className={`quiz-confetti-edge quiz-confetti-edge-${side}`} data-confetti="">
-          {Array.from({ length: 60 }, (_, i) => (
+          {Array.from({ length: 26 }, (_, i) => (
             <span
               key={i}
               className={`quiz-confetti-piece ${COLOURS[i % COLOURS.length]}`}
               style={{
-                "--fan": 0.15 + (i % 9) * 0.11,
-                "--rise": `${-80 - (i % 9) * 55}px`,
-                "--fall": `${120 + (i % 7) * 80}px`,
+                "--fan": 0.2 + (i % 9) * 0.09,
+                "--rise": `${-40 - (i % 6) * 22}px`,
+                "--fall": `${180 + (i % 7) * 50}px`,
                 "--spin": `${(i % 2 ? 1 : -1) * (240 + i * 40)}deg`,
                 animationDelay: `${(i % 5) * 30}ms`,
               } as CSSProperties}
@@ -44,10 +44,6 @@ export function CorrectAnswerCelebration() {
           ))}
         </div>
       ))}
-      <div className="quiz-centre">
-        <div className="quiz-centre-ring" />
-        <p className="quiz-banner quiz-banner-success">AMAZING! YOU GOT IT RIGHT! 🎉</p>
-      </div>
     </div>
   );
 }
@@ -60,7 +56,7 @@ export function WrongAnswerFeedback() {
     <div className="quiz-celebration" aria-hidden="true" data-quiz-wrong="">
       <div className="quiz-centre">
         <p className="quiz-banner quiz-banner-gentle">
-          NOT QUITE — YOU'VE GOT THIS! KEEP GOING! 💪
+          NOT QUITE! TRY AGAIN! 💪
           {Array.from({ length: 6 }, (_, i) => (
             <span
               key={i}

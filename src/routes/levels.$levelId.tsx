@@ -222,7 +222,7 @@ function QuizRunner({ quiz, level, companionName, alreadyCompleted }: { quiz: Qu
       )}
       {picked !== null && (
         <div className="rise-in mt-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-muted p-4">
-          <p className="text-sm">{!isScored(q) ? <><strong>Response submitted for review.</strong> This answer isn't scored automatically.</> : <><strong>{picked === q.answer ? "Correct!" : "Not quite."}</strong>{picked !== q.answer && <> The correct answer is <strong>“{q.options[q.answer]}”</strong>.</>}</>} {q.explain}{q.script && <span className="mt-2 block text-muted-foreground">Transcript: “{q.script}”</span>}</p>
+          <p className="text-sm">{!isScored(q) ? <><strong>Response submitted for review.</strong> This answer isn't scored automatically.</> : <>{picked !== q.answer && <strong>Not quite.</strong>}{picked !== q.answer && <> The correct answer is <strong>“{q.options[q.answer]}”</strong>.</>}</>} {q.explain}{q.script && <span className="mt-2 block text-muted-foreground">Transcript: “{q.script}”</span>}</p>
           <Button onClick={advance}>{i + 1 < queue.length ? "Next question" : "See results"}</Button>
         </div>
       )}
