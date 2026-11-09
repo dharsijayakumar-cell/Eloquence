@@ -18,52 +18,87 @@ async function buildPdf({ name, date, id }: CertificateData) {
   const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
   const W = 297;
   const H = 210;
-  const navy: [number, number, number] = [38, 42, 82];
-  const gold: [number, number, number] = [176, 141, 60];
-  const ivory: [number, number, number] = [252, 250, 244];
+  const C = W / 2;
+  const navy: [number, number, number] = [30, 35, 72];
+  const gold: [number, number, number] = [184, 146, 62];
+  const goldLight: [number, number, number] = [222, 196, 132];
+  const ivory: [number, number, number] = [253, 250, 242];
+  const soft: [number, number, number] = [92, 96, 128];
 
   doc.setFillColor(...ivory);
   doc.rect(0, 0, W, H, "F");
+  // Navy outer frame + triple gold border
+  doc.setFillColor(...navy);
+  doc.rect(0, 0, W, 6, "F"); doc.rect(0, H - 6, W, 6, "F");
+  doc.rect(0, 0, 6, H, "F"); doc.rect(W - 6, 0, 6, H, "F");
   doc.setDrawColor(...gold);
-  doc.setLineWidth(1.2);
-  doc.rect(10, 10, W - 20, H - 20);
-  doc.setLineWidth(0.4);
-  doc.rect(13, 13, W - 26, H - 26);
+  doc.setLineWidth(1.4); doc.rect(10, 10, W - 20, H - 20);
+  doc.setLineWidth(0.3); doc.rect(13, 13, W - 26, H - 26);
+  doc.setDrawColor(...goldLight); doc.rect(15, 15, W - 30, H - 30);
+  // Corner ornaments
+  doc.setFillColor(...gold);
+  for (const [x, y] of [[13, 13], [W - 13, 13], [13, H - 13], [W - 13, H - 13]] as const) {
+    doc.circle(x, y, 2.2, "F");
+    doc.setDrawColor(...gold); doc.setLineWidth(0.4);
+    const dx = x < C ? 1 : -1; const dy = y < H / 2 ? 1 : -1;
+    doc.line(x, y, x + dx * 22, y); doc.line(x, y, x, y + dy * 22);
+  }
+
+  doc.setTextColor(...gold);
+  doc.setFont("times", "bold");
+  doc.setFontSize(12);
+  doc.text("E L O Q U E N C E", C, 32, { align: "center" });
 
   doc.setTextColor(...navy);
-  doc.setFont("times", "italic");
-  doc.setFontSize(15);
-  doc.text("E L O Q U E N C E", W / 2, 34, { align: "center" });
-
   doc.setFont("times", "normal");
   doc.setFontSize(34);
-  doc.text("Certificate of Completion", W / 2, 58, { align: "center" });
+  doc.text("CERTIFICATE OF COMPLETION", C, 52, { align: "center", charSpace: 1.2 });
 
-  doc.setDrawColor(...gold);
-  doc.setLineWidth(0.5);
-  doc.line(W / 2 - 32, 66, W / 2 + 32, 66);
+  doc.setDrawColor(...gold); doc.setLineWidth(0.5);
+  doc.line(C - 50, 60, C - 5, 60); doc.line(C + 5, 60, C + 50, 60);
+  doc.setFillColor(...gold); doc.circle(C, 60, 1.3, "F");
 
+  doc.setTextColor(...soft);
+  doc.setFont("times", "italic");
+  doc.setFontSize(14);
+  doc.text("This certificate is proudly presented to", C, 78, { align: "center" });
+
+  doc.setTextColor(...navy);
+  doc.setFont("times", "bolditalic");
+  doc.setFontSize(38);
+  doc.text(name, C, 100, { align: "center" });
+  doc.setDrawColor(...gold); doc.setLineWidth(0.4);
+  doc.line(C - 75, 106, C + 75, 106);
+
+  doc.setTextColor(...soft);
   doc.setFont("helvetica", "normal");
   doc.setFontSize(12);
-  doc.text("This certifies that", W / 2, 84, { align: "center" });
+  doc.text("For successfully completing all 15 levels of ELOQUENCE and demonstrating", C, 120, { align: "center" });
+  doc.text("dedication to improving English language skills.", C, 127, { align: "center" });
 
-  doc.setFont("times", "italic");
-  doc.setFontSize(30);
-  doc.text(name, W / 2, 100, { align: "center" });
+  // Signature (left) and date (right)
+  doc.setTextColor(...navy);
+  doc.setFont("times", "italic"); doc.setFontSize(20);
+  doc.text("Eloquence", 70, 158, { align: "center" });
+  doc.setDrawColor(...navy); doc.setLineWidth(0.3);
+  doc.line(40, 162, 100, 162); doc.line(W - 100, 162, W - 40, 162);
+  doc.setFont("times", "normal"); doc.setFontSize(15);
+  doc.text(date, W - 70, 158, { align: "center" });
+  doc.setFont("helvetica", "bold"); doc.setFontSize(9); doc.setTextColor(...soft);
+  doc.text("ELOQUENCE LEARNING TEAM", 70, 168, { align: "center" });
+  doc.text("DATE OF ISSUE", W - 70, 168, { align: "center" });
 
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(12);
-  doc.text("has successfully completed the 15-level ELOQUENCE English-learning journey,", W / 2, 118, { align: "center" });
-  doc.text("covering grammar, vocabulary, idioms, comprehension and everyday communication.", W / 2, 126, { align: "center" });
-
-  doc.setFontSize(11);
-  doc.text(`Date of completion: ${date}`, 30, 172);
-  doc.text(`Certificate ID: ${id}`, W - 30, 172, { align: "right" });
-
-  doc.setFont("times", "italic");
-  doc.setFontSize(10);
-  doc.setTextColor(...gold);
-  doc.text("eloquence", W / 2, 186, { align: "center" });
+  // Centre seal + brand
+  doc.setFillColor(...gold); doc.circle(C, 160, 11, "F");
+  doc.setDrawColor(...ivory); doc.setLineWidth(0.5); doc.circle(C, 160, 9, "S");
+  doc.setTextColor(...ivory); doc.setFont("times", "bold"); doc.setFontSize(16);
+  doc.text("E", C, 165.5, { align: "center" });
+  doc.setTextColor(...navy); doc.setFont("times", "bold"); doc.setFontSize(14);
+  doc.text("ELOQUENCE", C, 179, { align: "center", charSpace: 1 });
+  doc.setTextColor(...gold); doc.setFont("times", "italic"); doc.setFontSize(10.5);
+  doc.text("Empowering Voices, One Word at a Time.", C, 185, { align: "center" });
+  doc.setTextColor(...soft); doc.setFont("helvetica", "normal"); doc.setFontSize(8);
+  doc.text(`Certificate ID: ${id}`, C, 192, { align: "center" });
   return doc;
 }
 
