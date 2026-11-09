@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Check, Lock, RotateCcw, X } from "lucide-react";
 import { useState } from "react";
 import { AppHeader } from "@/components/AppHeader";
-import { CorrectAnswerCelebration } from "@/components/CorrectAnswerCelebration";
+import { CorrectAnswerCelebration, WrongAnswerFeedback } from "@/components/CorrectAnswerCelebration";
 import { RequireProfile } from "@/components/RequireProfile";
 import { btn, Button, ProgressBar } from "@/components/ui-kit";
 import { getCompanion } from "@/lib/companions";
@@ -84,6 +84,8 @@ function QuizRunner({ quiz, level, companionName, alreadyCompleted }: { quiz: Qu
   const [roundDone, setRoundDone] = useState(false);
   const [done, setDone] = useState(false);
   const [celebration, setCelebration] = useState(0);
+  const [miss, setMiss] = useState(0);
+  const lastWasCorrect = picked !== null && picked === quiz.questions[queue[i]!]!.answer;
   const tone = toneClasses[level.tone];
   const q = quiz.questions[queue[i]!]!;
 
@@ -152,6 +154,8 @@ function QuizRunner({ quiz, level, companionName, alreadyCompleted }: { quiz: Qu
     if (idx === q.answer) {
       setRunCorrect((r) => [...r, queue[i]!]);
       setCelebration((burst) => burst + 1);
+    } else {
+      setMiss((m) => m + 1);
     }
   };
   const advance = () => {
@@ -172,14 +176,15 @@ function QuizRunner({ quiz, level, companionName, alreadyCompleted }: { quiz: Qu
 
   return (
     <div className="surface p-6 sm:p-8">
-      {celebration > 0 && <CorrectAnswerCelebration key={celebration} />}
+      {celebration > 0 && lastWasCorrect && <CorrectAnswerCelebration key={`c${celebration}`} />}
+      {miss > 0 && picked !== null && !lastWasCorrect && <WrongAnswerFeedback key={`w${miss}`} />}
       <div className="mb-2 flex justify-between text-sm text-muted-foreground">
         <span>Question {i + 1} of {queue.length}</span>
         <span>{cumulativeMode ? `${correctSet.size + runCorrect.length} / ${total}` : runCorrect.length} correct</span>
       </div>
       <ProgressBar value={(i / queue.length) * 100} />
       <h2 className="mt-6 text-2xl font-medium">{q.prompt}</h2>
-      <div className="mt-5 grid gap-3 sm:grid-cols-2">
+      <div key={`answers-${miss}`} className={cn("mt-5 grid gap-3 sm:grid-cols-2", picked !== null && !lastWasCorrect && "quiz-shake")}>
         {q.options.map((o, idx) => {
           const isAnswer = idx === q.answer;
           const state = picked === null ? "idle" : isAnswer ? "right" : idx === picked ? "wrong" : "dim";
@@ -205,7 +210,7 @@ function QuizRunner({ quiz, level, companionName, alreadyCompleted }: { quiz: Qu
       </div>
       {picked !== null && (
         <div className="rise-in mt-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-muted p-4">
-          <p className="text-sm"><strong>{picked === q.answer ? "Correct!" : "Not quite."}</strong> {q.explain}</p>
+          <p className="text-sm"><strong>{picked === q.answer ? "Correct!" : "Not quite."}</strong>{picked !== q.answer && <> The correct answer is <strong>“{q.options[q.answer]}”</strong>.</>} {q.explain}</p>
           <Button onClick={advance}>{i + 1 < queue.length ? "Next question" : "See results"}</Button>
         </div>
       )}

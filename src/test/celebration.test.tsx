@@ -70,13 +70,22 @@ describe("correct-answer celebration", () => {
     vi.useFakeTimers();
     const page = render(<CorrectAnswerCelebration />);
     expect(page.container.querySelector("[data-quiz-celebration]")).not.toBeNull();
-    act(() => vi.advanceTimersByTime(1700));
+    act(() => vi.advanceTimersByTime(2000));
     expect(page.container.querySelector("[data-quiz-celebration]")).toBeNull();
   });
 
-  it("omits motion when reduced motion is requested", () => {
+  it("omits confetti when reduced motion is requested", () => {
     vi.spyOn(window, "matchMedia").mockReturnValue({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() } as unknown as MediaQueryList);
     const page = render(<CorrectAnswerCelebration />);
-    expect(page.container.querySelector("[data-quiz-celebration]")).toBeNull();
+    expect(page.container.querySelector("[data-confetti]")).toBeNull();
+    expect(page.getByText(/AMAZING! YOU GOT IT RIGHT!/)).toBeInTheDocument();
+  });
+
+  it("shows gentle feedback, not confetti, for a wrong answer", () => {
+    const page = quizPage();
+    const q = QUIZZES[1]!.questions[0]!;
+    fireEvent.click(page.getByRole("button", { name: q.options[(q.answer + 1) % q.options.length]! }));
+    expect(page.getByText(/NOT QUITE! TRY AGAIN!/)).toBeInTheDocument();
+    expect(page.container.querySelector("[data-confetti]")).toBeNull();
   });
 });
