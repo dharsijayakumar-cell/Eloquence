@@ -202,18 +202,18 @@
 .quiz-confetti-edge-left { left: 0; }
 .quiz-confetti-edge-right { right: 0; --direction: -1; }
 .quiz-confetti-piece {
-  position: absolute; width: 18px; height: 30px; border-radius: 3px; opacity: 0;
-  animation: quiz-confetti-burst 1900ms cubic-bezier(0.15, 0.7, 0.3, 1) both;
+  position: absolute; width: 10px; height: 16px; border-radius: 2px; opacity: 0;
+  animation: quiz-confetti-burst 1800ms linear both;
 }
-.quiz-confetti-piece:nth-child(3n) { width: 22px; height: 22px; border-radius: 50%; }
-.quiz-confetti-piece:nth-child(4n) { width: 10px; height: 38px; }
-.quiz-confetti-piece:nth-child(5n) { width: 26px; height: 26px; clip-path: polygon(50% 0, 100% 100%, 0 100%); border-radius: 0; }
+.quiz-confetti-piece:nth-child(3n) { width: 11px; height: 11px; border-radius: 50%; }
+.quiz-confetti-piece:nth-child(4n) { width: 6px; height: 20px; }
+.quiz-confetti-piece:nth-child(5n) { width: 13px; height: 13px; clip-path: polygon(50% 0, 100% 100%, 0 100%); border-radius: 0; }
 .quiz-confetti-edge-right .quiz-confetti-piece { right: 0; }
 @keyframes quiz-confetti-burst {
   0% { opacity: 0; transform: translate(0, 0) rotate(0deg) scale(0.6); }
-  6% { opacity: 1; }
-  35% { opacity: 1; transform: translate(calc(var(--direction) * var(--confetti-travel) * var(--fan)), var(--rise)) rotate(calc(var(--spin) * 0.4)) scale(1); }
-  80% { opacity: 0.9; }
+  6% { opacity: 1; animation-timing-function: cubic-bezier(0.1, 0.6, 0.3, 1); }
+  30% { opacity: 1; transform: translate(calc(var(--direction) * var(--confetti-travel) * var(--fan) * 0.75), var(--rise)) rotate(calc(var(--spin) * 0.35)) scale(1); animation-timing-function: cubic-bezier(0.4, 0, 0.8, 0.6); }
+  75% { opacity: 0.9; }
   100% { opacity: 0; transform: translate(calc(var(--direction) * var(--confetti-travel) * var(--fan) * 0.9), var(--fall)) rotate(var(--spin)) scale(1); }
 }
 .quiz-centre { position: absolute; inset: 0; display: grid; place-items: center; }
