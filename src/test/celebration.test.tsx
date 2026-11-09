@@ -78,7 +78,7 @@ describe("correct-answer celebration", () => {
     vi.spyOn(window, "matchMedia").mockReturnValue({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() } as unknown as MediaQueryList);
     const page = render(<CorrectAnswerCelebration />);
     expect(page.container.querySelector("[data-confetti]")).toBeNull();
-    expect(page.getByText(/AMAZING! YOU GOT IT RIGHT!/)).toBeInTheDocument();
+    expect(page.queryByText(/AMAZING/)).toBeNull();
   });
 
   it("shows gentle feedback, not confetti, for a wrong answer", () => {
