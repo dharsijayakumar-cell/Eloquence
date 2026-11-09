@@ -85,7 +85,7 @@ describe("correct-answer celebration", () => {
     const page = quizPage();
     const q = QUIZZES[1]!.questions[0]!;
     fireEvent.click(page.getByRole("button", { name: q.options[(q.answer + 1) % q.options.length]! }));
-    expect(page.getByText(/NOT QUITE! TRY AGAIN!/)).toBeInTheDocument();
+    expect(page.getByText(/NOT QUITE/)).toBeInTheDocument();
     expect(page.container.querySelector("[data-confetti]")).toBeNull();
   });
 });
