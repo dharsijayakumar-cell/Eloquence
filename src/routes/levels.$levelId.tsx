@@ -208,13 +208,13 @@ function QuizRunner({ quiz, level, companionName, alreadyCompleted }: { quiz: Qu
                 "flex items-center justify-between rounded-2xl border p-4 text-left font-medium transition",
                 state === "idle" && "border-border bg-card hover:-translate-y-0.5 hover:shadow-soft",
                 state === "right" && "border-transparent bg-sky-soft text-foreground ring-2 ring-sky",
-                state === "wrong" && "border-transparent bg-coral-soft ring-2 ring-coral",
+                state === "wrong" && "quiz-wrong-option",
                 state === "dim" && "border-border opacity-50",
               )}
             >
               {o}
               {state === "right" && <Check className="h-5 w-5 text-sky" />}
-              {state === "wrong" && <X className="h-5 w-5 text-coral" />}
+              {state === "wrong" && <X className="h-5 w-5 text-destructive" />}
             </button>
           );
         })}

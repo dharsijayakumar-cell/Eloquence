@@ -29,14 +29,14 @@ export function CorrectAnswerCelebration() {
     <div className="quiz-celebration" aria-hidden="true" data-quiz-celebration="">
       {!reduced && (["left", "right"] as const).map((side) => (
         <div key={side} className={`quiz-confetti-edge quiz-confetti-edge-${side}`} data-confetti="">
-          {Array.from({ length: 36 }, (_, i) => (
+          {Array.from({ length: 60 }, (_, i) => (
             <span
               key={i}
               className={`quiz-confetti-piece ${COLOURS[i % COLOURS.length]}`}
               style={{
                 "--fan": 0.15 + (i % 9) * 0.11,
-                "--rise": `${-80 - (i % 7) * 45}px`,
-                "--fall": `${120 + (i % 6) * 60}px`,
+                "--rise": `${-80 - (i % 9) * 55}px`,
+                "--fall": `${120 + (i % 7) * 80}px`,
                 "--spin": `${(i % 2 ? 1 : -1) * (240 + i * 40)}deg`,
                 animationDelay: `${(i % 5) * 30}ms`,
               } as CSSProperties}
@@ -60,7 +60,7 @@ export function WrongAnswerFeedback() {
     <div className="quiz-celebration" aria-hidden="true" data-quiz-wrong="">
       <div className="quiz-centre">
         <p className="quiz-banner quiz-banner-gentle">
-          NOT QUITE! TRY AGAIN! 💪
+          NOT QUITE — YOU'VE GOT THIS! KEEP GOING! 💪
           {Array.from({ length: 6 }, (_, i) => (
             <span
               key={i}

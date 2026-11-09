@@ -1,9 +1,10 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight, Check } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Moon, Sun } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AppHeader } from "@/components/AppHeader";
 import { Button } from "@/components/ui-kit";
-import { MASCOT } from "@/lib/companions";
+import { COMPANIONS, MASCOT, type CompanionId } from "@/lib/companions";
+import type { ThemeName } from "@/lib/store";
 import { ENGLISH_LEVELS, GOALS, type EnglishLevel } from "@/lib/recommendations";
 import { actions, useAppState, useHydrated } from "@/lib/store";
 import { validateProfile } from "@/lib/validation";
@@ -23,13 +24,14 @@ export const Route = createFileRoute("/onboarding")({
   component: Onboarding,
 });
 
-const STEPS = ["About you", "Your level", "Your goals"] as const;
+const STEPS = ["About you", "Your level", "Your goals", "Companion", "Theme"] as const;
+const LAST = STEPS.length - 1;
 
 const fieldCls =
   "h-12 w-full rounded-xl border border-input bg-background px-4 text-base text-foreground placeholder:text-muted-foreground/70 outline-none transition focus:border-primary focus:ring-2 focus:ring-ring/30";
 
 function Onboarding() {
-  const { profile } = useAppState();
+  const { profile, theme } = useAppState();
   const hydrated = useHydrated();
   const navigate = useNavigate();
 
@@ -40,6 +42,7 @@ function Onboarding() {
   const [goals, setGoals] = useState<string[]>([]);
   const [customGoal, setCustomGoal] = useState("");
   const [specifics, setSpecifics] = useState("");
+  const [companion, setCompanion] = useState<CompanionId>("owl");
   const [errors, setErrors] = useState<{ name?: string; email?: string; level?: string }>({});
 
   useEffect(() => {
@@ -62,7 +65,7 @@ function Onboarding() {
       return;
     }
     setErrors({});
-    setStep((s) => Math.min(s + 1, 2));
+    setStep((s) => Math.min(s + 1, LAST));
   };
 
   const begin = () => {
@@ -70,7 +73,7 @@ function Onboarding() {
     actions.saveProfile({
       name: name.trim(),
       email: email.trim() || undefined,
-      companion: "owl",
+      companion,
       englishLevel: englishLevel ?? undefined,
       goals,
       customGoal: wantsOther ? customGoal.trim() || undefined : undefined,
@@ -247,6 +250,45 @@ function Onboarding() {
             </section>
           )}
 
+          {step === 3 && (
+            <section>
+              <h2 className="text-2xl font-medium">Choose your companion</h2>
+              <p className="mt-2 text-sm text-muted-foreground">Your companion cheers you on. You can change it later.</p>
+              <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4" role="radiogroup" aria-label="Companion">
+                {COMPANIONS.map((c) => {
+                  const active = companion === c.id;
+                  return (
+                    <button type="button" key={c.id} role="radio" aria-checked={active} onClick={() => setCompanion(c.id)}
+                      className={cn("flex flex-col items-center gap-2 rounded-2xl border bg-card p-3 transition hover:shadow-soft", active ? "border-primary ring-2 ring-primary/40" : "border-border")}>
+                      <img src={c.image} alt="" className="h-14 w-14 object-contain" />
+                      <span className="text-sm font-semibold">{c.name}</span>
+                      <span className="text-center text-xs text-muted-foreground">{c.trait}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
+          {step === 4 && (
+            <section>
+              <h2 className="text-2xl font-medium">Pick your theme</h2>
+              <p className="mt-2 text-sm text-muted-foreground">Day or night — switch any time from the header.</p>
+              <div className="mt-6 grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Theme">
+                {([["warm-light", "Warm Light", "Bright and calm for the day", Sun], ["night-shade", "Night Shade", "Easy on the eyes at night", Moon]] as const).map(([id, label, blurb, Icon]) => {
+                  const active = theme === id;
+                  return (
+                    <button type="button" key={id} role="radio" aria-checked={active} onClick={() => actions.setTheme(id as ThemeName)}
+                      className={cn("flex items-center gap-3 rounded-2xl border bg-card p-4 text-left transition hover:shadow-soft", active ? "border-primary ring-2 ring-primary/40" : "border-border")}>
+                      <Icon className="h-6 w-6 text-primary" />
+                      <span><span className="block font-semibold">{label}</span><span className="text-sm text-muted-foreground">{blurb}</span></span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
           <div className="mt-8 flex items-center justify-between gap-3">
             {step > 0 ? (
               <Button variant="ghost" onClick={() => { setErrors({}); setStep((s) => s - 1); }}>
@@ -255,7 +297,7 @@ function Onboarding() {
             ) : (
               <span />
             )}
-            {step < 2 ? (
+            {step < LAST ? (
               <Button size="lg" onClick={next}>
                 Continue <ArrowRight className="h-4 w-4" />
               </Button>
