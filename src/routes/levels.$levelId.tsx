@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Check, Lock, RotateCcw, X } from "lucide-react";
+import { ListeningPlayer, SpeakingRecorder } from "@/components/QuizMedia";
 import { useState } from "react";
 import { AppHeader } from "@/components/AppHeader";
 import { CorrectAnswerCelebration, WrongAnswerFeedback } from "@/components/CorrectAnswerCelebration";
@@ -7,7 +8,7 @@ import { RequireProfile } from "@/components/RequireProfile";
 import { btn, Button, ProgressBar } from "@/components/ui-kit";
 import { getCompanion } from "@/lib/companions";
 import { LEVELS, isLevelUnlocked, toneClasses, type Level } from "@/lib/levels";
-import { PASS_MARK, QUIZZES, XP_PER_CORRECT, hasPassed, type Quiz } from "@/lib/quizzes";
+import { PASS_MARK, QUIZZES, XP_PER_CORRECT, hasPassed, isScored, type Quiz } from "@/lib/quizzes";
 import { actions, useAppState } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
@@ -85,7 +86,9 @@ function QuizRunner({ quiz, level, companionName, alreadyCompleted }: { quiz: Qu
   const [done, setDone] = useState(false);
   const [celebration, setCelebration] = useState(0);
   const [miss, setMiss] = useState(0);
-  const lastWasCorrect = picked !== null && picked === quiz.questions[queue[i]!]!.answer;
+  const [heard, setHeard] = useState(false);
+  const current = quiz.questions[queue[i]!]!;
+  const lastWasCorrect = picked !== null && isScored(current) && picked === current.answer;
   const tone = toneClasses[level.tone];
   const q = quiz.questions[queue[i]!]!;
 
@@ -95,7 +98,7 @@ function QuizRunner({ quiz, level, companionName, alreadyCompleted }: { quiz: Qu
     setFirstAttempt(null); setRoundDone(false); setDone(false);
   };
   const retryMissed = () => {
-    setQueue(quiz.questions.map((_, idx) => idx).filter((idx) => !correctSet.has(idx)));
+    setQueue(quiz.questions.map((_, idx) => idx).filter((idx) => !correctSet.has(idx) && isScored(quiz.questions[idx]!)));
     setI(0); setPicked(null); setRunCorrect([]); setRoundDone(false);
   };
 
@@ -129,7 +132,7 @@ function QuizRunner({ quiz, level, companionName, alreadyCompleted }: { quiz: Qu
   }
 
   if (roundDone) {
-    const missed = total - correctSet.size;
+    const missed = quiz.questions.filter((qq, idx) => isScored(qq) && !correctSet.has(idx)).length;
     return (
       <div className="surface rise-in p-8 text-center">
         <p className="text-sm font-semibold uppercase tracking-[0.2em] text-coral">Not quite yet</p>
@@ -158,7 +161,9 @@ function QuizRunner({ quiz, level, companionName, alreadyCompleted }: { quiz: Qu
       setMiss((m) => m + 1);
     }
   };
+  const submitSpeaking = () => { if (picked === null) setPicked(-1); };
   const advance = () => {
+    setHeard(false);
     if (i + 1 < queue.length) { setI(i + 1); setPicked(null); return; }
     const merged = new Set(correctSet);
     for (const idx of runCorrect) merged.add(idx);
@@ -177,13 +182,19 @@ function QuizRunner({ quiz, level, companionName, alreadyCompleted }: { quiz: Qu
   return (
     <div className="surface p-6 sm:p-8">
       {celebration > 0 && lastWasCorrect && <CorrectAnswerCelebration key={`c${celebration}`} />}
-      {miss > 0 && picked !== null && !lastWasCorrect && <WrongAnswerFeedback key={`w${miss}`} />}
+      {miss > 0 && picked !== null && isScored(q) && !lastWasCorrect && <WrongAnswerFeedback key={`w${miss}`} />}
       <div className="mb-2 flex justify-between text-sm text-muted-foreground">
         <span>Question {i + 1} of {queue.length}</span>
         <span>{cumulativeMode ? `${correctSet.size + runCorrect.length} / ${total}` : runCorrect.length} correct</span>
       </div>
       <ProgressBar value={(i / queue.length) * 100} />
       <h2 className="mt-6 text-2xl font-medium">{q.prompt}</h2>
+      {q.kind === "listening" && q.script && (
+        <ListeningPlayer key={`l${queue[i]}-${i}`} script={q.script} onPlayed={() => setHeard(true)} />
+      )}
+      {q.kind === "speaking" ? (
+        <SpeakingRecorder key={`s${queue[i]}-${i}`} submitted={picked !== null} onSubmit={submitSpeaking} />
+      ) : (q.kind !== "listening" || heard || picked !== null) && (
       <div key={`answers-${miss}`} className={cn("mt-5 grid gap-3 sm:grid-cols-2", picked !== null && !lastWasCorrect && "quiz-shake")}>
         {q.options.map((o, idx) => {
           const isAnswer = idx === q.answer;
@@ -208,9 +219,10 @@ function QuizRunner({ quiz, level, companionName, alreadyCompleted }: { quiz: Qu
           );
         })}
       </div>
+      )}
       {picked !== null && (
         <div className="rise-in mt-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-muted p-4">
-          <p className="text-sm"><strong>{picked === q.answer ? "Correct!" : "Not quite."}</strong>{picked !== q.answer && <> The correct answer is <strong>“{q.options[q.answer]}”</strong>.</>} {q.explain}</p>
+          <p className="text-sm">{!isScored(q) ? <><strong>Response submitted for review.</strong> This answer isn't scored automatically.</> : <><strong>{picked === q.answer ? "Correct!" : "Not quite."}</strong>{picked !== q.answer && <> The correct answer is <strong>“{q.options[q.answer]}”</strong>.</>}</>} {q.explain}{q.script && <span className="mt-2 block text-muted-foreground">Transcript: “{q.script}”</span>}</p>
           <Button onClick={advance}>{i + 1 < queue.length ? "Next question" : "See results"}</Button>
         </div>
       )}
