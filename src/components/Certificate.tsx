@@ -19,31 +19,52 @@ export function CertificateCard({
   preview: boolean;
 }) {
   return (
-    <div className="relative overflow-hidden rounded-lg border-2 border-gold bg-cert-paper p-1.5 shadow-lift">
-      <div className="relative flex aspect-[297/210] flex-col items-center justify-center border border-gold/60 px-6 text-center text-cert-ink">
-        {preview && (
-          <span
-            aria-hidden
-            className="pointer-events-none absolute inset-0 grid place-items-center font-display text-5xl font-semibold uppercase tracking-[0.4em] text-cert-ink/10 -rotate-12 select-none"
-          >
-            Sample
-          </span>
-        )}
-        <p className="font-display text-xs italic tracking-[0.35em] text-gold sm:text-sm">E L O Q U E N C E</p>
-        <p className="mt-2 font-display text-xl sm:text-3xl">Certificate of Completion</p>
-        <span aria-hidden className="mt-3 h-px w-24 bg-gold" />
-        <p className="mt-4 text-[10px] sm:text-xs">This certifies that</p>
-        <p className="mt-1 font-display text-lg italic sm:text-2xl">{name}</p>
-        <p className="mt-3 max-w-md text-[10px] leading-relaxed sm:text-xs">
-          has successfully completed the 15-level ELOQUENCE English-learning journey, covering grammar, vocabulary,
-          idioms, comprehension and everyday communication.
-        </p>
-        {(date || id) && (
-          <div className="mt-4 flex w-full items-end justify-between text-[9px] sm:text-[11px]">
-            <span>{date ? `Date of completion: ${date}` : ""}</span>
-            <span>{id ? `Certificate ID: ${id}` : ""}</span>
+    <div className="relative overflow-hidden rounded-md bg-cert-ink p-1.5 shadow-lift sm:p-2">
+      <div className="relative border-2 border-gold bg-cert-paper p-1 sm:p-1.5">
+        <div className="relative flex aspect-[297/210] flex-col items-center justify-between border border-gold/50 px-4 py-[4%] text-center text-cert-ink sm:px-10">
+          {(["left-1 top-1", "right-1 top-1", "left-1 bottom-1", "right-1 bottom-1"] as const).map((c) => (
+            <span key={c} aria-hidden className={`absolute ${c} h-2 w-2 rotate-45 bg-gold`} />
+          ))}
+          {preview && (
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-0 grid place-items-center font-display text-5xl font-semibold uppercase tracking-[0.4em] text-cert-ink/10 -rotate-12 select-none"
+            >
+              Sample
+            </span>
+          )}
+          <div className="flex flex-col items-center">
+            <p className="text-[8px] font-bold tracking-[0.45em] text-gold sm:text-xs">ELOQUENCE</p>
+            <p className="mt-1 font-display text-sm font-medium tracking-[0.12em] sm:mt-2 sm:text-3xl">CERTIFICATE OF COMPLETION</p>
+            <span aria-hidden className="mt-1.5 flex items-center gap-1.5 sm:mt-3">
+              <span className="h-px w-8 bg-gold sm:w-16" /><span className="h-1.5 w-1.5 rotate-45 bg-gold" /><span className="h-px w-8 bg-gold sm:w-16" />
+            </span>
           </div>
-        )}
+          <div className="flex flex-col items-center">
+            <p className="font-display text-[9px] italic opacity-75 sm:text-sm">This certificate is proudly presented to</p>
+            <p className="mt-0.5 border-b border-gold/70 px-6 pb-0.5 font-display text-base font-semibold italic sm:mt-1 sm:px-12 sm:text-4xl">{name}</p>
+            <p className="mt-1.5 max-w-md text-[8px] leading-relaxed opacity-75 sm:mt-3 sm:text-xs">
+              For successfully completing all 15 levels of ELOQUENCE and demonstrating dedication to improving English
+              language skills.
+            </p>
+          </div>
+          <div className="grid w-full grid-cols-3 items-end text-[7px] sm:text-[10px]">
+            <div className="flex flex-col items-center">
+              <span className="font-display text-[10px] italic sm:text-lg">Eloquence</span>
+              <span className="w-full max-w-[9rem] border-t border-cert-ink/50 pt-0.5 font-bold tracking-wider opacity-75">ELOQUENCE LEARNING TEAM</span>
+            </div>
+            <div className="flex flex-col items-center">
+              <span aria-hidden className="grid h-5 w-5 place-items-center rounded-full bg-gold font-display text-[9px] font-bold text-cert-paper ring-1 ring-gold ring-offset-1 ring-offset-cert-paper sm:h-10 sm:w-10 sm:text-base">E</span>
+              <span className="mt-0.5 font-display font-bold tracking-[0.2em] sm:mt-1 sm:text-sm">ELOQUENCE</span>
+              <span className="font-display italic text-gold">Empowering Voices, One Word at a Time.</span>
+              {id && <span className="mt-0.5 opacity-60">Certificate ID: {id}</span>}
+            </div>
+            <div className="flex flex-col items-center">
+              <span className="font-display text-[9px] sm:text-base">{date ?? (preview ? "On completion" : "")}</span>
+              <span className="w-full max-w-[9rem] border-t border-cert-ink/50 pt-0.5 font-bold tracking-wider opacity-75">DATE OF ISSUE</span>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );
