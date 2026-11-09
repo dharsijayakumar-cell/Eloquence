@@ -3,6 +3,15 @@ export interface Question {
   options: string[];
   answer: number;
   explain: string;
+  /** "listening" plays `script` aloud before options appear; "speaking" records an unscored response. */
+  kind?: "listening" | "speaking";
+  /** Listening audio script — never shown to the learner during the attempt. */
+  script?: string;
+}
+
+/** Speaking responses are never auto-marked, so they never count as correct. */
+export function isScored(q: Question): boolean {
+  return q.kind !== "speaking";
 }
 
 export interface Quiz {
@@ -44,16 +53,16 @@ export const QUIZZES: Record<number, Quiz> = {
     badge: "Grammar Voyager",
     passMark: 8,
     questions: [
-      { prompt: "She ___ a teacher.", options: ["am", "is", "are", "be"], answer: 1, explain: "Use “is” with he, she and it." },
-      { prompt: "Pick the correct sentence.", options: ["They is happy.", "They are happy.", "They am happy.", "They be happy."], answer: 1, explain: "“They” takes “are”." },
-      { prompt: "I have ___ apple.", options: ["a", "an", "the two", "some a"], answer: 1, explain: "Use “an” before a vowel sound." },
-      { prompt: "Which word is a verb?", options: ["Quickly", "Blue", "Run", "Table"], answer: 2, explain: "“Run” is an action word — a verb." },
-      { prompt: "Make it plural: one child, two ___.", options: ["childs", "childes", "children", "childrens"], answer: 2, explain: "“Children” is the irregular plural of “child”." },
-      { prompt: "“It's raining cats and dogs — take an umbrella!” What does the expression mean?", options: ["Animals are falling from the sky", "It is raining very heavily", "The weather is pleasant", "It might rain later"], answer: 1, explain: "“Raining cats and dogs” is an idiom meaning it is raining very heavily." },
-      { prompt: "Choose the correct sentence.", options: ["He go to college by bus.", "He goes to college by bus.", "He going to college by bus.", "He gone to college by bus."], answer: 1, explain: "With he/she/it in the present simple, the verb takes -s: “goes”." },
-      { prompt: "Choose the correctly arranged sentence.", options: ["Always she arrives early to class.", "She arrives always early to class.", "She always arrives early to class.", "She arrives early always to class."], answer: 2, explain: "Adverbs of frequency like “always” usually go before the main verb." },
-      { prompt: "You need to borrow a classmate's pen. Which request is the most polite?", options: ["Give me your pen.", "Could I borrow your pen, please?", "I want your pen now.", "Your pen. Hand it over."], answer: 1, explain: "“Could I …, please?” is a polite way to ask for something." },
-      { prompt: "“Priya double-checks her essays before submitting them. As a result, her teachers rarely find mistakes in her work.” Why do Priya's teachers rarely find mistakes?", options: ["She submits her essays late", "She double-checks her essays", "Her teachers do not read her work", "She writes very short essays"], answer: 1, explain: "The passage says double-checking her essays is the reason mistakes are rare." },
+      { kind: "speaking", prompt: "Express Yourself: Describe a memorable day in your life. Explain what happened, who was with you, and why it was memorable.", options: [], answer: -1, explain: "Speaking responses are saved for review — check relevance, sentence formation, vocabulary and clarity. Different answers are welcome." },
+      { kind: "listening", script: "Hi, Riya! Are you coming to the library this evening? I need to return two books and prepare for tomorrow's presentation. We could also practise together if you have time.", prompt: "Why does the speaker want to visit the library?", options: ["To meet a teacher", "To return books and prepare for a presentation", "To borrow a laptop", "To attend a music class"], answer: 1, explain: "The speaker needs to return two books and prepare for tomorrow's presentation." },
+      { kind: "listening", script: "The school exhibition will take place on Friday at 10 a.m. Students must arrive by 9:15 a.m. Each participant should bring their identity card and project materials.", prompt: "What time should participants arrive?", options: ["10:00 a.m.", "9:45 a.m.", "9:15 a.m.", "8:30 a.m."], answer: 2, explain: "The exhibition starts at 10 a.m., but students must arrive by 9:15 a.m." },
+      { prompt: "Choose the correct sentence.", options: ["She has completed her assignment yesterday.", "She completed her assignment yesterday.", "She completing her assignment yesterday.", "She have completed her assignment yesterday."], answer: 1, explain: "With a finished past time like “yesterday”, use the simple past: “completed”." },
+      { prompt: "What does “reluctant” mean?", options: ["Excited to do something", "Unwilling or hesitant", "Extremely confident", "Completely unaware"], answer: 1, explain: "“Reluctant” means unwilling or hesitant to do something." },
+      { prompt: "What does the expression “break the ice” mean?", options: ["To damage something", "To start a friendly conversation", "To end an argument", "To avoid meeting someone"], answer: 1, explain: "“Break the ice” means to start a friendly conversation and ease tension." },
+      { prompt: "Neither of the students _____ submitted the assignment.", options: ["have", "are", "has", "were"], answer: 2, explain: "“Neither” is singular, so it takes “has”." },
+      { prompt: "Your friend has helped you prepare for an important presentation. What is the most appropriate response?", options: ["You didn't have to do that.", "I appreciate your help. It made a difference.", "Whatever, I could have done it alone.", "That's not important."], answer: 1, explain: "This response clearly and warmly expresses gratitude." },
+      { prompt: "Choose the best replacement: “He was very tired, but he continued working.”", options: ["Although he was tired, he continued working.", "Because he was tired, he stopped working.", "He was tired so he never worked.", "He continued working because he was not tired."], answer: 0, explain: "“Although” keeps the same contrast as “but” while keeping the meaning." },
+      { prompt: "You did not understand what someone said during a conversation. Which response is the most polite?", options: ["What are you even saying?", "Speak properly.", "Could you please repeat that?", "I don't care."], answer: 2, explain: "“Could you please repeat that?” is polite and natural." },
     ],
   },
   3: {
@@ -61,16 +70,16 @@ export const QUIZZES: Record<number, Quiz> = {
     badge: "Vault Keyholder",
     passMark: 8,
     questions: [
-      { prompt: "He ___ to work every day.", options: ["walk", "walks", "walking", "is walk"], answer: 1, explain: "Present simple with he/she/it adds -s." },
-      { prompt: "Look! It ___ outside.", options: ["rains", "rain", "is raining", "raining"], answer: 2, explain: "Use present continuous for something happening now." },
-      { prompt: "We ___ coffee in the mornings.", options: ["usually drink", "are usually drinking", "drinks usually", "usually drinks"], answer: 0, explain: "Habits use the present simple: “We usually drink”." },
-      { prompt: "Choose the correct question.", options: ["Does she likes tea?", "Do she like tea?", "Does she like tea?", "She does like tea?"], answer: 2, explain: "After “does”, use the base verb: “like”." },
-      { prompt: "I ___ my homework right now.", options: ["do", "am doing", "does", "doing"], answer: 1, explain: "“Right now” signals the present continuous." },
-      { prompt: "“The library was enormous — it had five floors of books.” What does “enormous” mean?", options: ["Very old", "Very large", "Very quiet", "Very modern"], answer: 1, explain: "“Enormous” means extremely large." },
-      { prompt: "Choose the correct spelling.", options: ["Definately", "Definitely", "Definitly", "Defenitely"], answer: 1, explain: "The correct spelling is “definitely” — remember “finite” sits inside it." },
-      { prompt: "“The meal was complimentary, so we didn't have to pay.” What does “complimentary” mean here?", options: ["Free of charge", "Very delicious", "Served quickly", "Politely requested"], answer: 0, explain: "The clue “didn't have to pay” tells you “complimentary” means free." },
-      { prompt: "A colleague says, “Could you give me a hand with these boxes?” What are they asking for?", options: ["A pair of gloves", "Some help", "A handshake", "Directions"], answer: 1, explain: "“Give me a hand” is an everyday way of asking for help." },
-      { prompt: "“When Ravi moved to a new city, he joined a local football club. Within weeks, he had made several new friends.” How did Ravi make new friends?", options: ["By moving to a new city", "By joining a local football club", "By watching football on television", "By visiting old friends"], answer: 1, explain: "The passage says joining the club led to his new friendships." },
+      { kind: "speaking", prompt: "Give Your Opinion: Do you think social media has a positive or negative influence on students? Speak for about 30–45 seconds, giving at least one reason and an example.", options: [], answer: -1, explain: "Speaking responses are saved for review — check clarity, organisation, vocabulary, grammar and relevance. Any opinion is welcome." },
+      { kind: "listening", script: "Many people believe that productivity means working for long hours. However, taking short breaks can improve concentration and help people complete tasks more effectively. The key is to maintain a balance between focused work and rest.", prompt: "What is the main idea of the passage?", options: ["Working continuously is the best way to succeed.", "Taking breaks can support productivity.", "People should avoid difficult tasks.", "Productivity depends only on working hours."], answer: 1, explain: "The speaker says short breaks improve concentration and help people work more effectively." },
+      { kind: "listening", script: "Hello everyone. The workshop scheduled for Wednesday has been postponed because the guest speaker is unavailable. It will now take place on Saturday at 11 a.m. The venue remains unchanged, and registered participants do not need to register again.", prompt: "Why was the workshop postponed?", options: ["The venue was unavailable.", "There were not enough participants.", "The guest speaker was unavailable.", "The organisers cancelled the event permanently."], answer: 2, explain: "The announcement says it was postponed because the guest speaker is unavailable." },
+      { prompt: "The manager appreciated her _____ approach to solving the problem.", options: ["careless", "innovative", "reluctant", "ordinary"], answer: 1, explain: "“Innovative” — new and creative — fits something a manager would appreciate." },
+      { prompt: "Identify the incorrect part: “Each of the participants / were given / a certificate / after the event.”", options: ["Each of the participants", "were given", "a certificate", "after the event"], answer: 1, explain: "“Each” is singular, so it should be “was given”." },
+      { prompt: "After several attempts, Arjun finally understood the difficult concept. His friend said, “Better late than never!” What does this expression suggest?", options: ["It is better to do something late than not do it at all.", "Everything should be completed immediately.", "Late work is always incorrect.", "Success is impossible after a delay."], answer: 0, explain: "“Better late than never” means doing something late beats not doing it at all." },
+      { prompt: "Choose the correct passive form: “The committee selected Maya as the team leader.”", options: ["Maya selected the committee as team leader.", "Maya was selected as the team leader by the committee.", "Maya is selecting the team leader.", "The committee was selected by Maya."], answer: 1, explain: "The object (Maya) becomes the subject, with “was selected … by the committee”." },
+      { prompt: "You are unable to attend a meeting due to an unexpected situation. Which message is most appropriate?", options: ["I won't come. Don't wait.", "Something came up. Bye.", "I apologise, but I won't be able to attend the meeting today due to an unexpected commitment.", "I don't think the meeting matters."], answer: 2, explain: "This message is polite, professional and gives a reason." },
+      { prompt: "“Although the project faced several delays, the team managed to complete it before the final deadline.” What can you infer about the team?", options: ["They abandoned the project.", "They were able to overcome difficulties.", "They ignored the deadline.", "They did not face any challenges."], answer: 1, explain: "Despite delays, they finished on time — they overcame difficulties." },
+      { prompt: "A classmate presents an idea that you partly disagree with. What is the best way to respond?", options: ["That's completely ridiculous.", "You clearly don't understand the topic.", "I see your point, but I have a slightly different perspective.", "Your idea makes no sense."], answer: 2, explain: "This respectfully acknowledges their view while sharing your own." },
     ],
   },
 };
