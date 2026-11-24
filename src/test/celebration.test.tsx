@@ -15,6 +15,7 @@ vi.mock("@/lib/store", () => ({
 
 import { Route } from "@/routes/levels.$levelId";
 import { CorrectAnswerCelebration } from "@/components/CorrectAnswerCelebration";
+import { CompanionEncouragement } from "@/components/CompanionEncouragement";
 import { actions } from "@/lib/store";
 
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks(); vi.clearAllMocks(); });
@@ -26,6 +27,15 @@ function quizPage() {
 }
 
 describe("correct-answer celebration", () => {
+  it("automatically dismisses companion messages after a few seconds", () => {
+    vi.useFakeTimers();
+    const page = render(<CompanionEncouragement popup message="Keep going!" />);
+    act(() => vi.advanceTimersByTime(3999));
+    expect(page.getByRole("status")).toHaveTextContent("Keep going!");
+    act(() => vi.advanceTimersByTime(1));
+    act(() => vi.advanceTimersByTime(450));
+    expect(page.queryByRole("status")).toBeNull();
+  });
   it("bursts once for a correct selection, not re-renders or repeated clicks", () => {
     const page = quizPage();
     const quiz = QUIZZES[1];

@@ -21,3 +21,8 @@
 - [x] Transient quiz companion pop-ups without companion names or old wrong-answer banner
 - [x] Dashboard-only category progress and repositioned category/streak sections before certificate
 - [x] Persistent 50-answer streak badge and focused verification
+
+## Top companion pop-ups and read-only categories
+- [x] Slide companion pop-ups down from the top and automatically back up
+- [x] Remove learner category-assignment controls without inventing assignments
+- [x] Verify quiz pop-ups and dashboard category display
