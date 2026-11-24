@@ -11,6 +11,7 @@ export const STREAK_MILESTONES = [
   { count: 10, name: "Perfect Streak" },
   { count: 15, name: "Champion" },
   { count: 20, name: "Mastermind" },
+  { count: 50, name: "Streak Legend" },
 ] as const;
 export type Activity = "correct" | "incorrect" | "level" | "streak";
 export interface AnswerRecord { attempted: number; correct: number; incorrect: number }

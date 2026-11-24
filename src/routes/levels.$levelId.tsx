@@ -1,12 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Award, Check, Flame, Lock, RotateCcw, X } from "lucide-react";
 import { CompanionEncouragement } from "@/components/CompanionEncouragement";
-import { CategoryProgress } from "@/components/LearningInsights";
 import { COMPANION_MESSAGES } from "@/lib/learning";
 import { ListeningPlayer, SpeakingRecorder } from "@/components/QuizMedia";
 import { useState } from "react";
 import { AppHeader } from "@/components/AppHeader";
-import { CorrectAnswerCelebration, WrongAnswerFeedback } from "@/components/CorrectAnswerCelebration";
+import { CorrectAnswerCelebration } from "@/components/CorrectAnswerCelebration";
 import { RequireProfile } from "@/components/RequireProfile";
 import { btn, Button, ProgressBar } from "@/components/ui-kit";
 import { getCompanion } from "@/lib/companions";
@@ -61,7 +60,7 @@ function LevelPage() {
             <span className="flex items-center gap-2"><Lock className="h-4 w-4" /> Complete Level {level.id - 1} to unlock this level.</span>
           </Note>
         ) : quiz ? (
-          <QuizRunner key={level.id} quiz={quiz} level={level} companionName={companion.name} alreadyCompleted={progress.completedLevels.includes(level.id)} />
+          <QuizRunner key={level.id} quiz={quiz} level={level} alreadyCompleted={progress.completedLevels.includes(level.id)} />
         ) : (
           <Note img={companion.image}>
             <strong>Challenges for this level are being prepared.</strong> {companion.name} will guide you through them after the next update.
@@ -72,7 +71,7 @@ function LevelPage() {
   );
 }
 
-function QuizRunner({ quiz, level, companionName, alreadyCompleted }: { quiz: Quiz; level: Level; companionName: string; alreadyCompleted: boolean }) {
+function QuizRunner({ quiz, level, alreadyCompleted }: { quiz: Quiz; level: Level; alreadyCompleted: boolean }) {
   // Quizzes with an explicit passMark (Level 1) score cumulatively: retries
   // contain only the questions answered incorrectly, and the first-attempt
   // score is preserved separately. Other quizzes keep the original full-retry flow.
@@ -118,15 +117,15 @@ function QuizRunner({ quiz, level, companionName, alreadyCompleted }: { quiz: Qu
         <p className={cn("text-sm font-semibold uppercase tracking-[0.2em]", passed ? tone.text : "text-coral")}>
           {passed ? "Level complete" : "Not quite yet"}
         </p>
-        <CompanionEncouragement message={passed ? COMPANION_MESSAGES.level : COMPANION_MESSAGES.incorrect} />
+        <CompanionEncouragement popup key="result" message={passed ? COMPANION_MESSAGES.level : COMPANION_MESSAGES.incorrect} />
         <h2 className="mt-2 text-4xl font-medium">{correctSet.size} / {total}</h2>
         {cumulativeMode && firstAttempt !== null && (
           <p className="mt-2 text-sm text-muted-foreground">First attempt: {firstAttempt} / {total}</p>
         )}
         <p className="mt-3 text-muted-foreground">
           {passed
-            ? `Brilliant! You earned ${correctSet.size * XP_PER_CORRECT} XP and the “${quiz.badge}” badge. ${companionName} is cheering.`
-            : `You need ${passMark} correct answers to pass. ${companionName} believes you can do it — try again.`}
+            ? `Brilliant! You earned ${correctSet.size * XP_PER_CORRECT} XP and the “${quiz.badge}” badge.`
+            : `You need ${passMark} correct answers to pass. You can do it — try again.`}
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Button variant="outline" onClick={restart}><RotateCcw className="h-4 w-4" /> Retry level</Button>
@@ -150,8 +149,9 @@ function QuizRunner({ quiz, level, companionName, alreadyCompleted }: { quiz: Qu
           <p className="mt-2 text-sm text-muted-foreground">First attempt: {firstAttempt} / {total}</p>
         )}
         <p className="mt-3 text-muted-foreground">
-          You need {passMark} correct answers to pass. {missed} {missed === 1 ? "question" : "questions"} to go — {companionName} believes you can do it.
+          You need {passMark} correct answers to pass. {missed} {missed === 1 ? "question" : "questions"} to go — you can do it.
         </p>
+        <CompanionEncouragement popup key="retry" message={COMPANION_MESSAGES.incorrect} />
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Button onClick={retryMissed}><RotateCcw className="h-4 w-4" /> Retry missed questions</Button>
           <Link to="/dashboard" className={btn("outline")}>Back to dashboard</Link>
@@ -201,7 +201,7 @@ function QuizRunner({ quiz, level, companionName, alreadyCompleted }: { quiz: Qu
       </div>
       {newBadge && <div key={newBadge} role="status" className="rise-in mb-4 flex items-center gap-3 rounded-lg border border-gold bg-peach-soft p-3 text-sm"><Award className="h-6 w-6 shrink-0 text-gold" /><p><strong>{newBadge} earned!</strong> Congratulations on your {learning.currentStreak}-answer streak.</p></div>}
       {celebration > 0 && lastWasCorrect && <CorrectAnswerCelebration key={`c${celebration}`} />}
-      {miss > 0 && picked !== null && isScored(q) && !lastWasCorrect && <WrongAnswerFeedback key={`w${miss}`} />}
+      {picked !== null && isScored(q) && <CompanionEncouragement popup key={`companion-${celebration}-${miss}`} message={companionMessage} />}
       <div className="mb-2 flex justify-between text-sm text-muted-foreground">
         <span>Question {i + 1} of {queue.length}</span>
         <span>{cumulativeMode ? `${correctSet.size + runCorrect.length} / ${total}` : runCorrect.length} correct</span>
@@ -245,8 +245,6 @@ function QuizRunner({ quiz, level, companionName, alreadyCompleted }: { quiz: Qu
           <Button onClick={advance}>{i + 1 < queue.length ? "Next question" : "See results"}</Button>
         </div>
       )}
-      <CompanionEncouragement message={companionMessage} />
-      <details className="mt-5 text-sm"><summary className="cursor-pointer font-semibold text-muted-foreground">Category progress</summary><CategoryProgress compact /></details>
     </div>
   );
 }

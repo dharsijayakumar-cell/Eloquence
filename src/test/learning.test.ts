@@ -38,7 +38,7 @@ describe("category progress", () => {
 });
 
 describe("correct-answer streak rules", () => {
-  it.each([[3, "Quick Learner"], [5, "Sharp Mind"], [10, "Perfect Streak"], [15, "Champion"], [20, "Mastermind"]])("awards %i correct answers as %s", (count, name) => {
+  it.each([[3, "Quick Learner"], [5, "Sharp Mind"], [10, "Perfect Streak"], [15, "Champion"], [20, "Mastermind"], [50, "Streak Legend"]])("awards %i correct answers as %s", (count, name) => {
     const threshold = Number(count);
     const before = answerMany(threshold - 1);
     expect(before.streakBadges).not.toContain(threshold);
@@ -59,13 +59,13 @@ describe("correct-answer streak rules", () => {
     expect(recordAnswer(first, "2:1", true, 20).learning.currentStreak).toBe(3);
   });
   it("awards each badge once, even after resetting and reaching it again", () => {
-    let progress = recordAnswer(answerMany(20), "1:1", false, 20).learning;
-    for (let index = 0; index < 20; index++) {
+    let progress = recordAnswer(answerMany(50), "1:1", false, 50).learning;
+    for (let index = 0; index < 50; index++) {
       const result = recordAnswer(progress, "1:1", true, index);
       expect(result.earned).toBeUndefined();
       progress = result.learning;
     }
-    expect(progress.streakBadges).toEqual([3, 5, 10, 15, 20]);
+    expect(progress.streakBadges).toEqual([3, 5, 10, 15, 20, 50]);
   });
 });
 

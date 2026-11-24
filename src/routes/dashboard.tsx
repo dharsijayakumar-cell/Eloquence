@@ -104,9 +104,6 @@ function Dashboard() {
         </section>
 
         {/* Learning plan */}
-        <CategoryProgress />
-        <StreakBadges />
-
         <section className="surface grid gap-6 p-6 sm:grid-cols-[1fr_1.4fr] sm:p-8">
           <div>
             <p className="text-sm font-semibold text-muted-foreground">Your English level</p>
@@ -139,6 +136,9 @@ function Dashboard() {
           </div>
           <LevelJourney completed={progress.completedLevels} interactive />
         </section>
+
+        <CategoryProgress />
+        <StreakBadges />
 
         <CertificateSection />
       </main>

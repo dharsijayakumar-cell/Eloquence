@@ -91,7 +91,7 @@ describe("correct-answer celebration", () => {
     const wrong = q.options[(q.answer + 1) % q.options.length];
     if (!wrong) throw new Error("Missing option");
     fireEvent.click(page.getByRole("button", { name: wrong }));
-    expect(page.getByText(/NOT QUITE/)).toBeInTheDocument();
+    expect(page.getByRole("status")).toHaveTextContent("Don't worry! Every mistake helps you learn.");
     expect(page.container.querySelector("[data-confetti]")).toBeNull();
   });
 });

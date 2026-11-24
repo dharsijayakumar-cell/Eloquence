@@ -16,3 +16,8 @@
 - [x] Persistent cross-level streaks and separate milestone badge collection
 - [x] Selected companion with activity-aware encouragement
 - [x] Rule tests and desktop/mobile checks in both themes
+
+## Targeted companion and dashboard refinements
+- [x] Transient quiz companion pop-ups without companion names or old wrong-answer banner
+- [x] Dashboard-only category progress and repositioned category/streak sections before certificate
+- [x] Persistent 50-answer streak badge and focused verification

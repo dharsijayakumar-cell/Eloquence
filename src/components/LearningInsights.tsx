@@ -74,7 +74,7 @@ export function StreakBadges() {
   return (
     <section aria-label="Correct-answer streak badges" className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div><h2 className="text-2xl font-medium">Correct-answer streak badges</h2><p className="mt-1 text-sm text-muted-foreground">{learning.streakBadges.length} / {STREAK_MILESTONES.length} earned · Separate from level-completion badges</p></div>
+        <div><h2 className="text-2xl font-medium">Correct-answer streak badges</h2><p className="mt-1 text-sm text-muted-foreground">{learning.streakBadges.length} / {STREAK_MILESTONES.length} earned</p></div>
         <p className="flex items-center gap-2 text-sm font-semibold"><Flame className="h-4 w-4 text-coral" /> Current: {learning.currentStreak} · Best: {learning.highestStreak}</p>
       </div>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
