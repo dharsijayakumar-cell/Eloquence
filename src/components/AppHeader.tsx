@@ -28,7 +28,7 @@ export function AppHeader() {
               aria-label="Profile and settings"
             >
               <img src={getCompanion(profile.companion).image} alt="" className="h-8 w-8 rounded-full bg-primary-soft object-contain" />
-              <span className="max-w-24 truncate">{profile.name}</span>
+              <span className="max-w-12 truncate sm:max-w-24">{profile.name}</span>
             </Link>
           )}
         </nav>

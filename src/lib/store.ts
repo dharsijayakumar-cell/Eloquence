@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from "react";
 import type { CompanionId } from "./companions";
+import { EMPTY_LEARNING, isCategory, recordAnswer, type Category, type LearningProgress } from "./learning";
+import { QUIZZES, isScored } from "./quizzes";
 
 export type ThemeName = "warm-light" | "night-shade";
 
@@ -27,11 +29,12 @@ export interface AppState {
   profile: Profile | null;
   theme: ThemeName;
   progress: Progress;
+  learning: LearningProgress;
 }
 
 const KEY = "eloquence:v1";
 const EMPTY_PROGRESS: Progress = { completedLevels: [], xp: 0, badges: [] };
-const DEFAULT_STATE: AppState = { profile: null, theme: "warm-light", progress: EMPTY_PROGRESS };
+const DEFAULT_STATE: AppState = { profile: null, theme: "warm-light", progress: EMPTY_PROGRESS, learning: EMPTY_LEARNING };
 
 let state: AppState = DEFAULT_STATE;
 let loaded = false;
@@ -48,6 +51,7 @@ function load() {
         profile: parsed.profile ?? null,
         theme: parsed.theme === "night-shade" ? "night-shade" : "warm-light",
         progress: { ...EMPTY_PROGRESS, ...parsed.progress },
+        learning: { ...EMPTY_LEARNING, ...parsed.learning },
       };
     }
   } catch {
@@ -105,7 +109,28 @@ export const actions = {
     setState({ theme });
   },
   resetAll() {
-    setState({ profile: null, progress: EMPTY_PROGRESS });
+    setState({ profile: null, progress: EMPTY_PROGRESS, learning: EMPTY_LEARNING });
+  },
+  assignCategory(levelId: number, number: number, category: Category | null) {
+    load();
+    if (!QUIZZES[levelId]?.questions[number - 1] || (category !== null && !isCategory(category))) return;
+    const categories = { ...state.learning.categories };
+    const key = `${levelId}:${number}`;
+    if (category === null) delete categories[key];
+    else categories[key] = category;
+    setState({ learning: { ...state.learning, categories } });
+  },
+  recordQuizAnswer(levelId: number, number: number, correct: boolean) {
+    load();
+    const question = QUIZZES[levelId]?.questions[number - 1];
+    if (!question || !isScored(question)) return;
+    const result = recordAnswer(state.learning, `${levelId}:${number}`, correct, Date.now());
+    setState({ learning: result.learning });
+    return result.earned;
+  },
+  touchActivity() {
+    load();
+    setState({ learning: { ...state.learning, lastActiveAt: Date.now() } });
   },
   /** Issues the completion certificate exactly once; later calls are ignored. */
   issueCertificate(id: string, issuedAt: string) {
@@ -119,7 +144,9 @@ export const actions = {
     const p = state.progress;
     if (p.completedLevels.includes(levelId)) return;
     setState({
+      learning: { ...state.learning, activity: "level", lastActiveAt: Date.now() },
       progress: {
+        ...p,
         completedLevels: [...p.completedLevels, levelId].sort((a, b) => a - b),
         xp: p.xp + xp,
         badges: p.badges.includes(badge) ? p.badges : [...p.badges, badge],

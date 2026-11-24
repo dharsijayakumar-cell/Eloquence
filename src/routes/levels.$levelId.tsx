@@ -1,5 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, Check, Lock, RotateCcw, X } from "lucide-react";
+import { ArrowLeft, Award, Check, Flame, Lock, RotateCcw, X } from "lucide-react";
+import { CompanionEncouragement } from "@/components/CompanionEncouragement";
+import { CategoryProgress } from "@/components/LearningInsights";
+import { COMPANION_MESSAGES } from "@/lib/learning";
 import { ListeningPlayer, SpeakingRecorder } from "@/components/QuizMedia";
 import { useState } from "react";
 import { AppHeader } from "@/components/AppHeader";
@@ -87,19 +90,24 @@ function QuizRunner({ quiz, level, companionName, alreadyCompleted }: { quiz: Qu
   const [celebration, setCelebration] = useState(0);
   const [miss, setMiss] = useState(0);
   const [heard, setHeard] = useState(false);
-  const current = quiz.questions[queue[i]!]!;
-  const lastWasCorrect = picked !== null && isScored(current) && picked === current.answer;
+  const { learning } = useAppState();
+  const [newBadge, setNewBadge] = useState<string | null>(null);
+  const [companionMessage, setCompanionMessage] = useState<string>(COMPANION_MESSAGES.ready);
+  const questionIndex = queue[i];
+  const q = questionIndex === undefined ? undefined : quiz.questions[questionIndex];
+  const lastWasCorrect = picked !== null && q !== undefined && isScored(q) && picked === q.answer;
   const tone = toneClasses[level.tone];
-  const q = quiz.questions[queue[i]!]!;
 
   const restart = () => {
     setQueue(quiz.questions.map((_, idx) => idx));
     setI(0); setPicked(null); setRunCorrect([]); setCorrectSet(new Set());
     setFirstAttempt(null); setRoundDone(false); setDone(false);
+    setHeard(false); setNewBadge(null); setCompanionMessage(COMPANION_MESSAGES.ready);
   };
   const retryMissed = () => {
-    setQueue(quiz.questions.map((_, idx) => idx).filter((idx) => !correctSet.has(idx) && isScored(quiz.questions[idx]!)));
+    setQueue(quiz.questions.flatMap((question, idx) => !correctSet.has(idx) && isScored(question) ? [idx] : []));
     setI(0); setPicked(null); setRunCorrect([]); setRoundDone(false);
+    setHeard(false); setNewBadge(null);
   };
 
   if (done) {
@@ -110,6 +118,7 @@ function QuizRunner({ quiz, level, companionName, alreadyCompleted }: { quiz: Qu
         <p className={cn("text-sm font-semibold uppercase tracking-[0.2em]", passed ? tone.text : "text-coral")}>
           {passed ? "Level complete" : "Not quite yet"}
         </p>
+        <CompanionEncouragement message={passed ? COMPANION_MESSAGES.level : COMPANION_MESSAGES.incorrect} />
         <h2 className="mt-2 text-4xl font-medium">{correctSet.size} / {total}</h2>
         {cumulativeMode && firstAttempt !== null && (
           <p className="mt-2 text-sm text-muted-foreground">First attempt: {firstAttempt} / {total}</p>
@@ -151,11 +160,16 @@ function QuizRunner({ quiz, level, companionName, alreadyCompleted }: { quiz: Qu
     );
   }
 
+  if (!q || questionIndex === undefined) return null;
+
   const choose = (idx: number) => {
-    if (picked !== null) return;
+    if (picked !== null || !isScored(q)) return;
     setPicked(idx);
+    const earned = actions.recordQuizAnswer(level.id, questionIndex + 1, idx === q.answer);
+    setNewBadge(earned?.name ?? null);
+    setCompanionMessage(earned ? COMPANION_MESSAGES.streak : idx === q.answer ? COMPANION_MESSAGES.correct : COMPANION_MESSAGES.incorrect);
     if (idx === q.answer) {
-      setRunCorrect((r) => [...r, queue[i]!]);
+      setRunCorrect((r) => [...r, questionIndex]);
       setCelebration((burst) => burst + 1);
     } else {
       setMiss((m) => m + 1);
@@ -164,7 +178,7 @@ function QuizRunner({ quiz, level, companionName, alreadyCompleted }: { quiz: Qu
   const submitSpeaking = () => { if (picked === null) setPicked(-1); };
   const advance = () => {
     setHeard(false);
-    if (i + 1 < queue.length) { setI(i + 1); setPicked(null); return; }
+    if (i + 1 < queue.length) { setI(i + 1); setPicked(null); setNewBadge(null); return; }
     const merged = new Set(correctSet);
     for (const idx of runCorrect) merged.add(idx);
     setCorrectSet(merged);
@@ -181,6 +195,11 @@ function QuizRunner({ quiz, level, companionName, alreadyCompleted }: { quiz: Qu
 
   return (
     <div className="surface p-6 sm:p-8">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-sm">
+        <p className="inline-flex items-center gap-2 font-semibold" aria-label="Current correct-answer streak"><Flame className="h-4 w-4 text-coral" /> Streak: {learning.currentStreak} <span className="font-normal text-muted-foreground">· Best: {learning.highestStreak}</span></p>
+        <span className="text-muted-foreground">{learning.categories[`${level.id}:${questionIndex + 1}`] ?? q.category ?? "Category not assigned"}</span>
+      </div>
+      {newBadge && <div key={newBadge} role="status" className="rise-in mb-4 flex items-center gap-3 rounded-lg border border-gold bg-peach-soft p-3 text-sm"><Award className="h-6 w-6 shrink-0 text-gold" /><p><strong>{newBadge} earned!</strong> Congratulations on your {learning.currentStreak}-answer streak.</p></div>}
       {celebration > 0 && lastWasCorrect && <CorrectAnswerCelebration key={`c${celebration}`} />}
       {miss > 0 && picked !== null && isScored(q) && !lastWasCorrect && <WrongAnswerFeedback key={`w${miss}`} />}
       <div className="mb-2 flex justify-between text-sm text-muted-foreground">
@@ -226,6 +245,8 @@ function QuizRunner({ quiz, level, companionName, alreadyCompleted }: { quiz: Qu
           <Button onClick={advance}>{i + 1 < queue.length ? "Next question" : "See results"}</Button>
         </div>
       )}
+      <CompanionEncouragement message={companionMessage} />
+      <details className="mt-5 text-sm"><summary className="cursor-pointer font-semibold text-muted-foreground">Category progress</summary><CategoryProgress compact /></details>
     </div>
   );
 }

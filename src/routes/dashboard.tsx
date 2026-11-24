@@ -1,5 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Medal, Settings, Star } from "lucide-react";
+import { useEffect, useState } from "react";
+import { CompanionEncouragement } from "@/components/CompanionEncouragement";
+import { CategoryProgress, StreakBadges } from "@/components/LearningInsights";
+import { dashboardMessage } from "@/lib/learning";
 import { CertificateSection } from "@/components/Certificate";
 import { LevelJourney } from "@/components/LevelJourney";
 import { englishLevelLabel, goalLabel, recommendationFor } from "@/lib/recommendations";
@@ -8,7 +12,7 @@ import { RequireProfile } from "@/components/RequireProfile";
 import { btn, ProgressBar } from "@/components/ui-kit";
 import { getCompanion } from "@/lib/companions";
 import { TOTAL_LEVELS, nextLevelId } from "@/lib/levels";
-import { useAppState } from "@/lib/store";
+import { actions, useAppState } from "@/lib/store";
 
 export const Route = createFileRoute("/dashboard")({
   head: () => ({
@@ -30,7 +34,9 @@ function greeting() {
 }
 
 function Dashboard() {
-  const { profile, progress } = useAppState();
+  const { profile, progress, learning } = useAppState();
+  const [companionMessage] = useState(() => dashboardMessage(learning, Date.now()));
+  useEffect(() => { actions.touchActivity(); }, []);
   if (!profile) return null;
   const companion = getCompanion(profile.companion);
   const done = progress.completedLevels.length;
@@ -65,10 +71,7 @@ function Dashboard() {
                 </Link>
               </div>
             </div>
-            <div className="relative mx-auto h-44 w-44 sm:h-52 sm:w-52">
-              <div className="absolute inset-3 rounded-full bg-card/70" />
-              <img src={companion.image} alt={`Your companion: ${companion.name}`} className="float-slow relative h-full w-full object-contain" />
-            </div>
+            <CompanionEncouragement message={companionMessage} prominent />
           </div>
         </section>
 
@@ -101,6 +104,9 @@ function Dashboard() {
         </section>
 
         {/* Learning plan */}
+        <CategoryProgress />
+        <StreakBadges />
+
         <section className="surface grid gap-6 p-6 sm:grid-cols-[1fr_1.4fr] sm:p-8">
           <div>
             <p className="text-sm font-semibold text-muted-foreground">Your English level</p>

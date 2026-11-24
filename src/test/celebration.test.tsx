@@ -9,14 +9,15 @@ vi.mock("@tanstack/react-router", () => ({
 vi.mock("@/components/AppHeader", () => ({ AppHeader: () => null }));
 vi.mock("@/components/RequireProfile", () => ({ RequireProfile: ({ children }: { children: () => React.ReactNode }) => children() }));
 vi.mock("@/lib/store", () => ({
-  useAppState: () => ({ profile: { companion: "owl" }, progress: { completedLevels: [] } }),
-  actions: { completeLevel: vi.fn() },
+  useAppState: () => ({ profile: { companion: "owl" }, progress: { completedLevels: [] }, learning: { answers: {}, categories: {}, currentStreak: 0, highestStreak: 0, streakBadges: [] } }),
+  actions: { completeLevel: vi.fn(), recordQuizAnswer: vi.fn() },
 }));
 
 import { Route } from "@/routes/levels.$levelId";
 import { CorrectAnswerCelebration } from "@/components/CorrectAnswerCelebration";
+import { actions } from "@/lib/store";
 
-afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks(); });
+afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks(); vi.clearAllMocks(); });
 
 function quizPage() {
   const Component = Route.options.component;
@@ -42,6 +43,8 @@ describe("correct-answer celebration", () => {
     if (!Component) throw new Error("Quiz page is missing");
     page.rerender(<Component />);
     expect(page.container.querySelector("[data-quiz-celebration]")).toBe(burst);
+    expect(actions.recordQuizAnswer).toHaveBeenCalledTimes(1);
+    expect(actions.recordQuizAnswer).toHaveBeenCalledWith(1, 1, true);
   });
 
   it("does not celebrate mistakes, but celebrates a corrected answer on retry", () => {
@@ -83,8 +86,11 @@ describe("correct-answer celebration", () => {
 
   it("shows gentle feedback, not confetti, for a wrong answer", () => {
     const page = quizPage();
-    const q = QUIZZES[1]!.questions[0]!;
-    fireEvent.click(page.getByRole("button", { name: q.options[(q.answer + 1) % q.options.length]! }));
+    const q = QUIZZES[1]?.questions[0];
+    if (!q) throw new Error("Missing question");
+    const wrong = q.options[(q.answer + 1) % q.options.length];
+    if (!wrong) throw new Error("Missing option");
+    fireEvent.click(page.getByRole("button", { name: wrong }));
     expect(page.getByText(/NOT QUITE/)).toBeInTheDocument();
     expect(page.container.querySelector("[data-confetti]")).toBeNull();
   });

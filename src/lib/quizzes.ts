@@ -1,8 +1,12 @@
+import type { Category } from "./learning";
+
 export interface Question {
   prompt: string;
   options: string[];
   answer: number;
   explain: string;
+  /** Explicit editorial assignment; omitted questions are not in category totals. */
+  category?: Category;
   /** "listening" plays `script` aloud before options appear; "speaking" records an unscored response. */
   kind?: "listening" | "speaking";
   /** Listening audio script — never shown to the learner during the attempt. */

@@ -10,3 +10,9 @@
 - [x] Profile: edit level/goals, reset with confirmation dialog
 - [x] Theme contrast fixes both themes
 - [x] Tests for new rules; browser verification
+
+## Category progress, streaks and companions
+- [x] Dynamic category assignments and immediate persistent tracking
+- [x] Persistent cross-level streaks and separate milestone badge collection
+- [x] Selected companion with activity-aware encouragement
+- [x] Rule tests and desktop/mobile checks in both themes
