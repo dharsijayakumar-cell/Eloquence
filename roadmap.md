@@ -31,3 +31,10 @@
 - [x] Save per-level positions, submitted answers and retry-round scores in existing local storage
 - [x] Preserve completion, rewards and completed-level replay behaviour
 - [x] Test multiple levels, refreshes, browser navigation and reopening
+
+## Four-path foundation
+- [ ] Separate 15-level catalogues and empty owner-supplied question banks for four proficiency paths
+- [ ] Path-scoped scores, resume, badges, mistakes, 7/10 passing and missed-only retry
+- [ ] Homepage showcase and assigned-path dashboard cards, preserving the original journey
+- [ ] Verify structure, persistence, matching proficiency and existing features
+- [ ] Populate final question banks (waiting for owner-supplied batches)

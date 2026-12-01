@@ -14,6 +14,7 @@ import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as LevelsLevelIdRouteImport } from './routes/levels.$levelId'
+import { Route as PathsPathIdLevelIdRouteImport } from './routes/paths.$pathId.$levelId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -40,6 +41,11 @@ const LevelsLevelIdRoute = LevelsLevelIdRouteImport.update({
   path: '/levels/$levelId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PathsPathIdLevelIdRoute = PathsPathIdLevelIdRouteImport.update({
+  id: '/paths/$pathId/$levelId',
+  path: '/paths/$pathId/$levelId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -47,6 +53,7 @@ export interface FileRoutesByFullPath {
   '/onboarding': typeof OnboardingRoute
   '/profile': typeof ProfileRoute
   '/levels/$levelId': typeof LevelsLevelIdRoute
+  '/paths/$pathId/$levelId': typeof PathsPathIdLevelIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -54,6 +61,7 @@ export interface FileRoutesByTo {
   '/onboarding': typeof OnboardingRoute
   '/profile': typeof ProfileRoute
   '/levels/$levelId': typeof LevelsLevelIdRoute
+  '/paths/$pathId/$levelId': typeof PathsPathIdLevelIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -62,13 +70,25 @@ export interface FileRoutesById {
   '/onboarding': typeof OnboardingRoute
   '/profile': typeof ProfileRoute
   '/levels/$levelId': typeof LevelsLevelIdRoute
+  '/paths/$pathId/$levelId': typeof PathsPathIdLevelIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/dashboard' | '/onboarding' | '/profile' | '/levels/$levelId'
+    | '/'
+    | '/dashboard'
+    | '/onboarding'
+    | '/profile'
+    | '/levels/$levelId'
+    | '/paths/$pathId/$levelId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/dashboard' | '/onboarding' | '/profile' | '/levels/$levelId'
+  to:
+    | '/'
+    | '/dashboard'
+    | '/onboarding'
+    | '/profile'
+    | '/levels/$levelId'
+    | '/paths/$pathId/$levelId'
   id:
     | '__root__'
     | '/'
@@ -76,6 +96,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/profile'
     | '/levels/$levelId'
+    | '/paths/$pathId/$levelId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -84,6 +105,7 @@ export interface RootRouteChildren {
   OnboardingRoute: typeof OnboardingRoute
   ProfileRoute: typeof ProfileRoute
   LevelsLevelIdRoute: typeof LevelsLevelIdRoute
+  PathsPathIdLevelIdRoute: typeof PathsPathIdLevelIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -123,6 +145,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LevelsLevelIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/paths/$pathId/$levelId': {
+      id: '/paths/$pathId/$levelId'
+      path: '/paths/$pathId/$levelId'
+      fullPath: '/paths/$pathId/$levelId'
+      preLoaderRoute: typeof PathsPathIdLevelIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -132,6 +161,7 @@ const rootRouteChildren: RootRouteChildren = {
   OnboardingRoute: OnboardingRoute,
   ProfileRoute: ProfileRoute,
   LevelsLevelIdRoute: LevelsLevelIdRoute,
+  PathsPathIdLevelIdRoute: PathsPathIdLevelIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -13,6 +13,7 @@ import { btn, ProgressBar } from "@/components/ui-kit";
 import { getCompanion } from "@/lib/companions";
 import { TOTAL_LEVELS, nextLevelId } from "@/lib/levels";
 import { actions, useAppState } from "@/lib/store";
+import { PathLearning } from "@/components/PathLearning";
 
 export const Route = createFileRoute("/dashboard")({
   head: () => ({
@@ -127,6 +128,8 @@ function Dashboard() {
             </Link>
           </div>
         </section>
+
+        <PathLearning />
 
         {/* Levels */}
         <section className="surface p-6 sm:p-8">

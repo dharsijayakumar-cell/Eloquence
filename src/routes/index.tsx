@@ -6,6 +6,7 @@ import { COMPANIONS } from "@/lib/companions";
 import { LevelJourney } from "@/components/LevelJourney";
 import { toneClasses } from "@/lib/levels";
 import { useAppState } from "@/lib/store";
+import { PathShowcase } from "@/components/PathShowcase";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -78,6 +79,8 @@ function Welcome() {
             </div>
           </div>
         </section>
+
+        <PathShowcase />
 
         <section className="mx-auto max-w-6xl px-5 py-20">
           <div className="grid gap-5 md:grid-cols-3">

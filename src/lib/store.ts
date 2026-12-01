@@ -3,6 +3,8 @@ import type { CompanionId } from "./companions";
 import { EMPTY_LEARNING, isCategory, recordAnswer, type Category, type LearningProgress } from "./learning";
 import { QUIZZES, isScored } from "./quizzes";
 import type { QuizSession } from "./quiz-session";
+import { getPathQuiz, isPathLevelUnlocked, type PathId } from "./paths";
+import { checkpointPath, emptyPathProgress, recordPathSelection, type PathProgress } from "./path-progress";
 
 export type ThemeName = "warm-light" | "night-shade";
 
@@ -32,11 +34,12 @@ export interface AppState {
   progress: Progress;
   learning: LearningProgress;
   quizSessions: Record<number, QuizSession>;
+  paths: Partial<Record<PathId, PathProgress>>;
 }
 
 const KEY = "eloquence:v1";
 const EMPTY_PROGRESS: Progress = { completedLevels: [], xp: 0, badges: [] };
-const DEFAULT_STATE: AppState = { profile: null, theme: "warm-light", progress: EMPTY_PROGRESS, learning: EMPTY_LEARNING, quizSessions: {} };
+const DEFAULT_STATE: AppState = { profile: null, theme: "warm-light", progress: EMPTY_PROGRESS, learning: EMPTY_LEARNING, quizSessions: {}, paths: {} };
 
 let state: AppState = DEFAULT_STATE;
 let loaded = false;
@@ -55,6 +58,7 @@ function load() {
         progress: { ...EMPTY_PROGRESS, ...parsed.progress },
         learning: { ...EMPTY_LEARNING, ...parsed.learning },
         quizSessions: parsed.quizSessions ?? {},
+        paths: parsed.paths ?? {},
       };
     }
   } catch {
@@ -112,7 +116,23 @@ export const actions = {
     setState({ theme });
   },
   resetAll() {
-    setState({ profile: null, progress: EMPTY_PROGRESS, learning: EMPTY_LEARNING, quizSessions: {} });
+    setState({ profile: null, progress: EMPTY_PROGRESS, learning: EMPTY_LEARNING, quizSessions: {}, paths: {} });
+  },
+  savePathSession(pathId: PathId, levelId: number, session: QuizSession) {
+    load();
+    const quiz = getPathQuiz(pathId, levelId);
+    const progress = state.paths[pathId] ?? emptyPathProgress();
+    if (state.profile?.englishLevel !== pathId || !quiz || !isPathLevelUnlocked(levelId, progress.completedLevels)) return;
+    setState({ paths: { ...state.paths, [pathId]: checkpointPath(progress, quiz, session) } });
+  },
+  recordPathAnswer(pathId: PathId, levelId: number, session: QuizSession) {
+    load();
+    const quiz = getPathQuiz(pathId, levelId);
+    const progress = state.paths[pathId] ?? emptyPathProgress();
+    if (state.profile?.englishLevel !== pathId || !quiz || !isPathLevelUnlocked(levelId, progress.completedLevels)) return;
+    const result = recordPathSelection(progress, pathId, quiz, session, Date.now());
+    setState({ paths: { ...state.paths, [pathId]: result.progress } });
+    return result.earned;
   },
   saveQuizSession(levelId: number, session: QuizSession) {
     load();
