@@ -2,6 +2,7 @@ import { useSyncExternalStore } from "react";
 import type { CompanionId } from "./companions";
 import { EMPTY_LEARNING, isCategory, recordAnswer, type Category, type LearningProgress } from "./learning";
 import { QUIZZES, isScored } from "./quizzes";
+import type { QuizSession } from "./quiz-session";
 
 export type ThemeName = "warm-light" | "night-shade";
 
@@ -30,11 +31,12 @@ export interface AppState {
   theme: ThemeName;
   progress: Progress;
   learning: LearningProgress;
+  quizSessions: Record<number, QuizSession>;
 }
 
 const KEY = "eloquence:v1";
 const EMPTY_PROGRESS: Progress = { completedLevels: [], xp: 0, badges: [] };
-const DEFAULT_STATE: AppState = { profile: null, theme: "warm-light", progress: EMPTY_PROGRESS, learning: EMPTY_LEARNING };
+const DEFAULT_STATE: AppState = { profile: null, theme: "warm-light", progress: EMPTY_PROGRESS, learning: EMPTY_LEARNING, quizSessions: {} };
 
 let state: AppState = DEFAULT_STATE;
 let loaded = false;
@@ -52,6 +54,7 @@ function load() {
         theme: parsed.theme === "night-shade" ? "night-shade" : "warm-light",
         progress: { ...EMPTY_PROGRESS, ...parsed.progress },
         learning: { ...EMPTY_LEARNING, ...parsed.learning },
+        quizSessions: parsed.quizSessions ?? {},
       };
     }
   } catch {
@@ -109,7 +112,15 @@ export const actions = {
     setState({ theme });
   },
   resetAll() {
-    setState({ profile: null, progress: EMPTY_PROGRESS, learning: EMPTY_LEARNING });
+    setState({ profile: null, progress: EMPTY_PROGRESS, learning: EMPTY_LEARNING, quizSessions: {} });
+  },
+  saveQuizSession(levelId: number, session: QuizSession) {
+    load();
+    if (!QUIZZES[levelId]) return;
+    const quizSessions = { ...state.quizSessions };
+    if (session.done) delete quizSessions[levelId];
+    else quizSessions[levelId] = session;
+    setState({ quizSessions });
   },
   assignCategory(levelId: number, number: number, category: Category | null) {
     load();
@@ -120,12 +131,12 @@ export const actions = {
     else categories[key] = category;
     setState({ learning: { ...state.learning, categories } });
   },
-  recordQuizAnswer(levelId: number, number: number, correct: boolean) {
+  recordQuizAnswer(levelId: number, number: number, correct: boolean, session?: QuizSession) {
     load();
     const question = QUIZZES[levelId]?.questions[number - 1];
     if (!question || !isScored(question)) return;
     const result = recordAnswer(state.learning, `${levelId}:${number}`, correct, Date.now());
-    setState({ learning: result.learning });
+    setState({ learning: result.learning, ...(session ? { quizSessions: { ...state.quizSessions, [levelId]: session } } : {}) });
     return result.earned;
   },
   touchActivity() {

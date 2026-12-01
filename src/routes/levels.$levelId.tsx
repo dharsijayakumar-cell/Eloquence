@@ -3,7 +3,7 @@ import { ArrowLeft, Award, Check, Flame, Lock, RotateCcw, X } from "lucide-react
 import { CompanionEncouragement } from "@/components/CompanionEncouragement";
 import { COMPANION_MESSAGES } from "@/lib/learning";
 import { ListeningPlayer, SpeakingRecorder } from "@/components/QuizMedia";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AppHeader } from "@/components/AppHeader";
 import { CorrectAnswerCelebration } from "@/components/CorrectAnswerCelebration";
 import { RequireProfile } from "@/components/RequireProfile";
@@ -13,6 +13,7 @@ import { LEVELS, isLevelUnlocked, toneClasses, type Level } from "@/lib/levels";
 import { PASS_MARK, QUIZZES, XP_PER_CORRECT, hasPassed, isScored, type Quiz } from "@/lib/quizzes";
 import { actions, useAppState } from "@/lib/store";
 import { cn } from "@/lib/utils";
+import { advanceQuizSession, newQuizSession, resumeQuizSession, retryQuizSession, selectQuizAnswer, type QuizSession } from "@/lib/quiz-session";
 
 export const Route = createFileRoute("/levels/$levelId")({
   head: ({ params }) => ({
@@ -78,18 +79,13 @@ function QuizRunner({ quiz, level, alreadyCompleted }: { quiz: Quiz; level: Leve
   const cumulativeMode = quiz.passMark != null;
   const passMark = quiz.passMark ?? PASS_MARK;
   const total = quiz.questions.length;
-  const [queue, setQueue] = useState<number[]>(() => quiz.questions.map((_, idx) => idx));
-  const [i, setI] = useState(0);
-  const [picked, setPicked] = useState<number | null>(null);
-  const [runCorrect, setRunCorrect] = useState<number[]>([]);
-  const [correctSet, setCorrectSet] = useState<ReadonlySet<number>>(new Set());
-  const [firstAttempt, setFirstAttempt] = useState<number | null>(null);
-  const [roundDone, setRoundDone] = useState(false);
-  const [done, setDone] = useState(false);
+  const { learning, quizSessions } = useAppState();
+  const [session, setSession] = useState(() => resumeQuizSession(quiz, alreadyCompleted ? undefined : quizSessions?.[level.id]));
+  const { queue, i, picked, runCorrect, firstAttempt, roundDone, done } = session;
+  const correctSet = new Set(session.correct);
   const [celebration, setCelebration] = useState(0);
   const [miss, setMiss] = useState(0);
   const [heard, setHeard] = useState(false);
-  const { learning } = useAppState();
   const [newBadge, setNewBadge] = useState<string | null>(null);
   const [companionMessage, setCompanionMessage] = useState<string>(COMPANION_MESSAGES.ready);
   const questionIndex = queue[i];
@@ -97,15 +93,23 @@ function QuizRunner({ quiz, level, alreadyCompleted }: { quiz: Quiz; level: Leve
   const lastWasCorrect = picked !== null && q !== undefined && isScored(q) && picked === q.answer;
   const tone = toneClasses[level.tone];
 
+  const persist = (next: QuizSession) => {
+    if (next.done && hasPassed(next.correct.length, passMark)) actions.completeLevel(level.id, next.correct.length * XP_PER_CORRECT, quiz.badge);
+    actions.saveQuizSession(level.id, next);
+  };
+  // Normalise an answered-but-not-advanced checkpoint once on reopening.
+  useEffect(() => {
+    if (session.done && hasPassed(session.correct.length, quiz.passMark ?? PASS_MARK)) actions.completeLevel(quiz.levelId, session.correct.length * XP_PER_CORRECT, quiz.badge);
+    actions.saveQuizSession(quiz.levelId, session);
+  }, [session, quiz]);
+  const updateSession = (next: QuizSession) => { persist(next); setSession(next); };
+
   const restart = () => {
-    setQueue(quiz.questions.map((_, idx) => idx));
-    setI(0); setPicked(null); setRunCorrect([]); setCorrectSet(new Set());
-    setFirstAttempt(null); setRoundDone(false); setDone(false);
+    updateSession(newQuizSession(quiz));
     setHeard(false); setNewBadge(null); setCompanionMessage(COMPANION_MESSAGES.ready);
   };
   const retryMissed = () => {
-    setQueue(quiz.questions.flatMap((question, idx) => !correctSet.has(idx) && isScored(question) ? [idx] : []));
-    setI(0); setPicked(null); setRunCorrect([]); setRoundDone(false);
+    updateSession(retryQuizSession(session, quiz));
     setHeard(false); setNewBadge(null);
   };
 
@@ -164,33 +168,22 @@ function QuizRunner({ quiz, level, alreadyCompleted }: { quiz: Quiz; level: Leve
 
   const choose = (idx: number) => {
     if (picked !== null || !isScored(q)) return;
-    setPicked(idx);
-    const earned = actions.recordQuizAnswer(level.id, questionIndex + 1, idx === q.answer);
+    const next = selectQuizAnswer(session, quiz, idx);
+    const earned = actions.recordQuizAnswer(level.id, questionIndex + 1, idx === q.answer, next);
+    setSession(next);
     setNewBadge(earned?.name ?? null);
     setCompanionMessage(earned ? COMPANION_MESSAGES.streak : idx === q.answer ? COMPANION_MESSAGES.correct : COMPANION_MESSAGES.incorrect);
     if (idx === q.answer) {
-      setRunCorrect((r) => [...r, questionIndex]);
       setCelebration((burst) => burst + 1);
     } else {
       setMiss((m) => m + 1);
     }
   };
-  const submitSpeaking = () => { if (picked === null) setPicked(-1); };
+  const submitSpeaking = () => { if (picked === null) updateSession(selectQuizAnswer(session, quiz, -1)); };
   const advance = () => {
     setHeard(false);
-    if (i + 1 < queue.length) { setI(i + 1); setPicked(null); setNewBadge(null); return; }
-    const merged = new Set(correctSet);
-    for (const idx of runCorrect) merged.add(idx);
-    setCorrectSet(merged);
-    if (firstAttempt === null) setFirstAttempt(runCorrect.length);
-    if (hasPassed(merged.size, passMark)) {
-      if (!alreadyCompleted) actions.completeLevel(level.id, merged.size * XP_PER_CORRECT, quiz.badge);
-      setDone(true);
-    } else if (cumulativeMode) {
-      setRoundDone(true);
-    } else {
-      setDone(true);
-    }
+    updateSession(advanceQuizSession(session, quiz));
+    setNewBadge(null);
   };
 
   return (

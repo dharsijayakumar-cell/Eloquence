@@ -26,3 +26,8 @@
 - [x] Slide companion pop-ups down from the top and automatically back up
 - [x] Remove learner category-assignment controls without inventing assignments
 - [x] Verify quiz pop-ups and dashboard category display
+
+## Quiz saving and resume
+- [x] Save per-level positions, submitted answers and retry-round scores in existing local storage
+- [x] Preserve completion, rewards and completed-level replay behaviour
+- [x] Test multiple levels, refreshes, browser navigation and reopening

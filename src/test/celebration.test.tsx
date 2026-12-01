@@ -10,7 +10,7 @@ vi.mock("@/components/AppHeader", () => ({ AppHeader: () => null }));
 vi.mock("@/components/RequireProfile", () => ({ RequireProfile: ({ children }: { children: () => React.ReactNode }) => children() }));
 vi.mock("@/lib/store", () => ({
   useAppState: () => ({ profile: { companion: "owl" }, progress: { completedLevels: [] }, learning: { answers: {}, categories: {}, currentStreak: 0, highestStreak: 0, streakBadges: [] } }),
-  actions: { completeLevel: vi.fn(), recordQuizAnswer: vi.fn() },
+  actions: { completeLevel: vi.fn(), recordQuizAnswer: vi.fn(), saveQuizSession: vi.fn() },
 }));
 
 import { Route } from "@/routes/levels.$levelId";
@@ -54,7 +54,7 @@ describe("correct-answer celebration", () => {
     page.rerender(<Component />);
     expect(page.container.querySelector("[data-quiz-celebration]")).toBe(burst);
     expect(actions.recordQuizAnswer).toHaveBeenCalledTimes(1);
-    expect(actions.recordQuizAnswer).toHaveBeenCalledWith(1, 1, true);
+    expect(actions.recordQuizAnswer).toHaveBeenCalledWith(1, 1, true, expect.objectContaining({ i: 0, picked: question.answer }));
   });
 
   it("does not celebrate mistakes, but celebrates a corrected answer on retry", () => {
