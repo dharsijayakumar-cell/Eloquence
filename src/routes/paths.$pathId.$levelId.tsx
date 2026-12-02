@@ -9,6 +9,10 @@ import { toneClasses } from "@/lib/levels";
 import { useAppState } from "@/lib/store";
 
 export const Route = createFileRoute('/paths/$pathId/$levelId')({
+  validateSearch: (search: Record<string, unknown>): { practice?: number } => {
+    const practice = Number(search["practice"]);
+    return Number.isInteger(practice) && practice >= 1 && practice <= 10 ? { practice } : {};
+  },
   head: ({ params }) => {
     const label = PATHS.find((p) => p.id === params.pathId)?.label ?? 'Learning';
     const title = `${label} Level ${params.levelId} — ELOQUENCE`;
@@ -19,6 +23,7 @@ export const Route = createFileRoute('/paths/$pathId/$levelId')({
 });
 function PathLevel() {
   const { pathId, levelId } = Route.useParams();
+  const { practice } = Route.useSearch();
   const { profile, paths } = useAppState();
   const path = PATHS.find((p) => p.id === pathId);
   const level = isPathId(pathId) ? PATH_LEVELS[pathId].find((l) => String(l.id) === levelId) : undefined;
@@ -30,7 +35,7 @@ function PathLevel() {
   return <Page>
     <section className={`surface p-8 ${tone.soft}`}><p className={`text-sm font-semibold ${tone.text}`}>{path.label} · Level {level.id} of 15</p><h1 className="mt-2 text-3xl font-medium">{level.title}</h1><p className="mt-3 text-muted-foreground">{path.tagline}</p></section>
     <div className="mt-6">
-      {profile?.englishLevel !== path.id ? <div className="surface p-6"><p>This level belongs to the {path.label} path. Choose the matching proficiency in your profile to begin.</p><Link to="/profile" className={btn('primary', 'md', 'mt-4')}>Choose proficiency</Link></div> : !unlocked ? <div className="surface flex items-center gap-3 p-6"><Lock className="h-5 w-5 shrink-0" /><p>Pass Level {level.id - 1} in your {path.label} path to unlock this level.</p></div> : !quiz ? <div className="surface p-6"><h2 className="text-xl font-medium">Questions coming soon</h2><p className="mt-2 text-muted-foreground">The carefully prepared question bank for this level is not available yet.</p></div> : <QuizRunner key={`${path.id}:${level.id}`} pathId={path.id} level={level} quiz={quiz} alreadyCompleted={progress?.completedLevels.includes(level.id) ?? false} />}
+      {profile?.englishLevel !== path.id ? <div className="surface p-6"><p>This level belongs to the {path.label} path. Choose the matching proficiency in your profile to begin.</p><Link to="/profile" className={btn('primary', 'md', 'mt-4')}>Choose proficiency</Link></div> : !unlocked ? <div className="surface flex items-center gap-3 p-6"><Lock className="h-5 w-5 shrink-0" /><p>Pass Level {level.id - 1} in your {path.label} path to unlock this level.</p></div> : !quiz ? <div className="surface p-6"><h2 className="text-xl font-medium">Questions coming soon</h2><p className="mt-2 text-muted-foreground">The carefully prepared question bank for this level is not available yet.</p></div> : <QuizRunner key={`${path.id}:${level.id}${practice ? `:practice-${practice}` : ""}`} pathId={path.id} level={level} quiz={quiz} alreadyCompleted={progress?.completedLevels.includes(level.id) ?? false} practiceQuestion={practice} />}
     </div>
   </Page>;
 }

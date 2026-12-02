@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { Award, Check, Flame, RotateCcw, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { CompanionEncouragement } from "@/components/CompanionEncouragement";
@@ -7,23 +8,35 @@ import { ListeningPlayer, SpeakingRecorder } from "@/components/QuizMedia";
 import { CorrectAnswerCelebration } from "@/components/CorrectAnswerCelebration";
 import { btn, Button, ProgressBar } from "@/components/ui-kit";
 import { LEVELS, toneClasses, type Level } from "@/lib/levels";
-import { PASS_MARK, XP_PER_CORRECT, hasPassed, isScored, type Quiz } from "@/lib/quizzes";
+import { PASS_MARK, XP_PER_CORRECT, hasPassed, isScored, type BaseQuestion, type Question, type Quiz } from "@/lib/quizzes";
 import { actions, useAppState } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { advanceQuizSession, newQuizSession, resumeQuizSession, retryQuizSession, selectQuizAnswer, type QuizSession } from "@/lib/quiz-session";
 import { PATH_LEVELS, type PathId } from "@/lib/paths";
+import { validateAdvancedAnswer } from "@/lib/advanced-quiz.functions";
 
-export function QuizRunner({ quiz, level, alreadyCompleted, pathId }: { quiz: Quiz; level: Level; alreadyCompleted: boolean; pathId?: PathId }) {
-  // Quizzes with an explicit passMark (Level 1) score cumulatively: retries
-  // contain only the questions answered incorrectly, and the first-attempt
-  // score is preserved separately. Other quizzes keep the original full-retry flow.
+interface AnswerFeedback {
+  correct: boolean;
+  correctIndex: number;
+  explanation: string;
+}
+
+function hasLocalAnswer(question: BaseQuestion): question is Question {
+  return "answer" in question && typeof question.answer === "number" && "explain" in question;
+}
+
+export function QuizRunner({ quiz, level, alreadyCompleted, pathId, practiceQuestion }: { quiz: Quiz<BaseQuestion>; level: Level; alreadyCompleted: boolean; pathId?: PathId; practiceQuestion?: number | undefined }) {
+  // Quizzes with an explicit passMark score cumulatively: retries contain only
+  // missed questions, and the first-attempt score is preserved separately.
+  const practiceIndex = practiceQuestion !== undefined && Number.isInteger(practiceQuestion) && practiceQuestion >= 1 && practiceQuestion <= quiz.questions.length ? practiceQuestion - 1 : undefined;
+  const practice = practiceIndex !== undefined;
   const cumulativeMode = quiz.passMark != null;
   const passMark = quiz.passMark ?? PASS_MARK;
-  const total = quiz.questions.length;
+  const total = practice ? 1 : quiz.questions.length;
   const app = useAppState();
   const learning = pathId ? app.paths[pathId]?.learning ?? EMPTY_LEARNING : app.learning;
   const quizSessions = pathId ? app.paths[pathId]?.sessions : app.quizSessions;
-  const [session, setSession] = useState(() => resumeQuizSession(quiz, alreadyCompleted ? undefined : quizSessions?.[level.id]));
+  const [session, setSession] = useState(() => practiceIndex !== undefined ? { ...newQuizSession(quiz), queue: [practiceIndex] } : resumeQuizSession(quiz, alreadyCompleted ? undefined : quizSessions?.[level.id]));
   const { queue, i, picked, runCorrect, firstAttempt, roundDone, done } = session;
   const correctSet = new Set(session.correct);
   const [celebration, setCelebration] = useState(0);
@@ -31,32 +44,51 @@ export function QuizRunner({ quiz, level, alreadyCompleted, pathId }: { quiz: Qu
   const [heard, setHeard] = useState(false);
   const [newBadge, setNewBadge] = useState<string | null>(null);
   const [companionMessage, setCompanionMessage] = useState<string>(COMPANION_MESSAGES.ready);
+  const [feedback, setFeedback] = useState<Record<number, AnswerFeedback>>({});
+  const [pending, setPending] = useState(false);
+  const [validationError, setValidationError] = useState<string | null>(null);
+  const checkAdvancedAnswer = useServerFn(validateAdvancedAnswer);
   const questionIndex = queue[i];
   const q = questionIndex === undefined ? undefined : quiz.questions[questionIndex];
-  const lastWasCorrect = picked !== null && q !== undefined && isScored(q) && picked === q.answer;
+  const currentFeedback = questionIndex === undefined ? undefined : feedback[questionIndex];
+  const localAnswer = q && hasLocalAnswer(q) ? q.answer : undefined;
+  const correctIndex = currentFeedback?.correctIndex ?? localAnswer;
+  const explanation = currentFeedback?.explanation ?? (q && hasLocalAnswer(q) ? q.explain : "");
+  const lastWasCorrect = picked !== null && q !== undefined && isScored(q) && (currentFeedback ? currentFeedback.correct : localAnswer !== undefined && picked === localAnswer);
   const tone = toneClasses[level.tone];
 
   const persist = (next: QuizSession) => {
+    if (practice) return;
     if (pathId) { actions.savePathSession(pathId, level.id, next); return; }
     if (next.done && hasPassed(next.correct.length, passMark)) actions.completeLevel(level.id, next.correct.length * XP_PER_CORRECT, quiz.badge);
     actions.saveQuizSession(level.id, next);
   };
   // Normalise an answered-but-not-advanced checkpoint once on reopening.
   useEffect(() => {
+    if (practice) return;
     if (pathId) { actions.savePathSession(pathId, quiz.levelId, session); return; }
     if (session.done && hasPassed(session.correct.length, quiz.passMark ?? PASS_MARK)) actions.completeLevel(quiz.levelId, session.correct.length * XP_PER_CORRECT, quiz.badge);
     actions.saveQuizSession(quiz.levelId, session);
-  }, [session, quiz, pathId]);
+  }, [session, quiz, pathId, practice]);
   const updateSession = (next: QuizSession) => { persist(next); setSession(next); };
 
   const restart = () => {
     updateSession(newQuizSession(quiz));
-    setHeard(false); setNewBadge(null); setCompanionMessage(COMPANION_MESSAGES.ready);
+    setHeard(false); setNewBadge(null); setCompanionMessage(COMPANION_MESSAGES.ready); setFeedback({}); setValidationError(null);
   };
   const retryMissed = () => {
     updateSession(retryQuizSession(session, quiz));
-    setHeard(false); setNewBadge(null);
+    setHeard(false); setNewBadge(null); setFeedback({}); setValidationError(null);
   };
+
+  if (done && practice) {
+    return <div className="surface rise-in p-8 text-center">
+      <Check className="mx-auto h-8 w-8 text-sky" />
+      <h2 className="mt-3 text-3xl font-medium">Practice complete</h2>
+      <p className="mt-3 text-muted-foreground">Your saved mistake history and path progress are unchanged.</p>
+      <Link to="/dashboard" className={btn("primary", "md", "mt-6")}>Back to dashboard</Link>
+    </div>;
+  }
 
   if (done) {
     const passed = hasPassed(correctSet.size, passMark);
@@ -111,23 +143,44 @@ export function QuizRunner({ quiz, level, alreadyCompleted, pathId }: { quiz: Qu
 
   if (!q || questionIndex === undefined) return null;
 
-  const choose = (idx: number) => {
-    if (picked !== null || !isScored(q)) return;
+  const choose = async (idx: number) => {
+    if (picked !== null || pending || !isScored(q)) return;
+    if (quiz.secure) {
+      if (pathId !== "advanced") return;
+      setPending(true);
+      setValidationError(null);
+      try {
+        const result = await checkAdvancedAnswer({ data: { levelId: level.id, questionNumber: questionIndex + 1, selected: idx } });
+        const next = selectQuizAnswer(session, quiz, idx, result.correct);
+        const earned = practice ? undefined : actions.recordPathAnswer(pathId, level.id, next, result);
+        setFeedback((saved) => ({ ...saved, [questionIndex]: result }));
+        setSession(next);
+        setNewBadge(earned?.name ?? null);
+        setCompanionMessage(earned ? COMPANION_MESSAGES.streak : result.correct ? COMPANION_MESSAGES.correct : COMPANION_MESSAGES.incorrect);
+        if (result.correct) setCelebration((burst) => burst + 1);
+        else setMiss((value) => value + 1);
+      } catch {
+        setValidationError("We couldn’t check that answer. Please try again; your selection has not been saved.");
+      } finally {
+        setPending(false);
+      }
+      return;
+    }
+    if (localAnswer === undefined) return;
     const next = selectQuizAnswer(session, quiz, idx);
-    const earned = pathId ? actions.recordPathAnswer(pathId, level.id, next) : actions.recordQuizAnswer(level.id, questionIndex + 1, idx === q.answer, next);
+    const correct = idx === localAnswer;
+    const earned = practice ? undefined : pathId ? actions.recordPathAnswer(pathId, level.id, next) : actions.recordQuizAnswer(level.id, questionIndex + 1, correct, next);
     setSession(next);
     setNewBadge(earned?.name ?? null);
-    setCompanionMessage(earned ? COMPANION_MESSAGES.streak : idx === q.answer ? COMPANION_MESSAGES.correct : COMPANION_MESSAGES.incorrect);
-    if (idx === q.answer) {
-      setCelebration((burst) => burst + 1);
-    } else {
-      setMiss((m) => m + 1);
-    }
+    setCompanionMessage(earned ? COMPANION_MESSAGES.streak : correct ? COMPANION_MESSAGES.correct : COMPANION_MESSAGES.incorrect);
+    if (correct) setCelebration((burst) => burst + 1);
+    else setMiss((value) => value + 1);
   };
   const submitSpeaking = () => { if (picked === null) updateSession(selectQuizAnswer(session, quiz, -1)); };
   const advance = () => {
     setHeard(false);
-    updateSession(advanceQuizSession(session, quiz));
+    const next = advanceQuizSession(session, quiz);
+    updateSession(practice ? { ...next, done: true, roundDone: false } : next);
     setNewBadge(null);
   };
 
@@ -154,13 +207,12 @@ export function QuizRunner({ quiz, level, alreadyCompleted, pathId }: { quiz: Qu
       ) : (q.kind !== "listening" || heard || picked !== null) && (
       <div key={`answers-${miss}`} className={cn("mt-5 grid gap-3 sm:grid-cols-2", picked !== null && !lastWasCorrect && "quiz-shake")}>
         {q.options.map((o, idx) => {
-          const isAnswer = idx === q.answer;
-          const state = picked === null ? "idle" : isAnswer ? "right" : idx === picked ? "wrong" : "dim";
+          const state = picked === null ? "idle" : idx === correctIndex ? "right" : idx === picked ? "wrong" : "dim";
           return (
             <button
               key={o}
-              onClick={() => choose(idx)}
-              disabled={picked !== null}
+              onClick={() => void choose(idx)}
+              disabled={picked !== null || pending}
               className={cn(
                 "flex items-center justify-between rounded-2xl border p-4 text-left font-medium transition",
                 state === "idle" && "border-border bg-card hover:-translate-y-0.5 hover:shadow-soft",
@@ -177,13 +229,14 @@ export function QuizRunner({ quiz, level, alreadyCompleted, pathId }: { quiz: Qu
         })}
       </div>
       )}
-      {picked !== null && (
+      {pending && <p role="status" className="mt-4 text-sm text-muted-foreground">Checking your answer…</p>}
+      {validationError && <p role="alert" className="mt-4 text-sm text-destructive">{validationError}</p>}
+      {picked !== null && (!quiz.secure || currentFeedback) && (
         <div className="rise-in mt-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-muted p-4">
-          <p className="text-sm">{!isScored(q) ? <><strong>Response submitted for review.</strong> This answer isn't scored automatically.</> : <>{picked !== q.answer && <strong>Not quite.</strong>}{picked !== q.answer && <> The correct answer is <strong>“{q.options[q.answer]}”</strong>.</>}</>} {q.explain}{q.script && <span className="mt-2 block text-muted-foreground">Transcript: “{q.script}”</span>}</p>
+          <p className="text-sm">{!isScored(q) ? <><strong>Response submitted for review.</strong> This answer isn't scored automatically.</> : <>{!lastWasCorrect && correctIndex !== undefined && <><strong>Not quite.</strong> The correct answer is <strong>“{q.options[correctIndex]}”</strong>. </>}</>} {explanation}{q.script && <span className="mt-2 block text-muted-foreground">Transcript: “{q.script}”</span>}</p>
           <Button onClick={advance}>{i + 1 < queue.length ? "Next question" : "See results"}</Button>
         </div>
       )}
     </div>
   );
 }
-

@@ -1,10 +1,8 @@
 import type { Category } from "./learning";
 
-export interface Question {
+export interface BaseQuestion {
   prompt: string;
   options: string[];
-  answer: number;
-  explain: string;
   /** Explicit editorial assignment; omitted questions are not in category totals. */
   category?: Category;
   /** "listening" plays `script` aloud before options appear; "speaking" records an unscored response. */
@@ -13,17 +11,27 @@ export interface Question {
   script?: string;
 }
 
+export interface Question extends BaseQuestion {
+  answer: number;
+  explain: string;
+}
+
+/** Learner-facing content for a server-validated quiz; it has no answer key. */
+export type PublicQuestion = BaseQuestion;
+
 /** Speaking responses are never auto-marked, so they never count as correct. */
-export function isScored(q: Question): boolean {
+export function isScored(q: BaseQuestion): boolean {
   return q.kind !== "speaking";
 }
 
-export interface Quiz {
+export interface Quiz<Q extends BaseQuestion = Question> {
   levelId: number;
   badge: string;
-  questions: Question[];
+  questions: Q[];
   /** Per-quiz pass mark; defaults to PASS_MARK when omitted. */
   passMark?: number;
+  /** Secure quizzes omit answers and explanations until the server validates a selection. */
+  secure?: boolean;
 }
 
 /** Correct answers needed to pass a level unless the quiz sets passMark. */

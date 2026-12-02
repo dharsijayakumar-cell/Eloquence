@@ -1,33 +1,80 @@
-import { Mic, Square, Volume2 } from "lucide-react";
+import { Mic, Pause, Play, RotateCcw, Square, Volume2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { Button } from "@/components/ui-kit";
+import { Button, ProgressBar } from "@/components/ui-kit";
 
-/** Reads the hidden listening script aloud with the browser's free speech voice. */
+/** Free browser speech with play, pause, replay and progress; the script stays hidden until submission. */
 export function ListeningPlayer({ script, onPlayed }: { script: string; onPlayed: () => void }) {
-  const [playing, setPlaying] = useState(false);
+  const [status, setStatus] = useState<"idle" | "playing" | "paused" | "ended">("idle");
+  const [progress, setProgress] = useState(0);
   const supported = typeof window !== "undefined" && "speechSynthesis" in window;
+  const timer = useRef<ReturnType<typeof setInterval> | null>(null);
+  const progressRef = useRef(0);
+  const playedRef = useRef(onPlayed);
+  playedRef.current = onPlayed;
 
-  useEffect(() => () => { if (supported) window.speechSynthesis.cancel(); }, [supported]);
+  const clearTimer = () => { if (timer.current) clearInterval(timer.current); timer.current = null; };
+  const updateProgress = (value: number) => { progressRef.current = value; setProgress(value); };
+  const complete = () => {
+    clearTimer();
+    updateProgress(1);
+    setStatus("ended");
+    playedRef.current();
+  };
+  const startTimer = () => {
+    clearTimer();
+    const duration = Math.max(6000, script.length * 65);
+    const started = Date.now() - progressRef.current * duration;
+    timer.current = setInterval(() => {
+      const value = Math.min(1, (Date.now() - started) / duration);
+      if (value >= 1) complete();
+      else updateProgress(value);
+    }, 200);
+  };
+
+  useEffect(() => () => {
+    clearTimer();
+    if (supported) window.speechSynthesis.cancel();
+  }, [supported]);
 
   const play = () => {
-    if (!supported) { onPlayed(); return; }
+    if (!supported) { complete(); return; }
+    clearTimer();
     window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(script);
-    u.lang = "en-GB";
-    u.rate = 0.92;
-    u.onend = () => { setPlaying(false); onPlayed(); };
-    u.onerror = () => { setPlaying(false); onPlayed(); };
-    setPlaying(true);
-    window.speechSynthesis.speak(u);
+    const utterance = new SpeechSynthesisUtterance(script);
+    utterance.lang = "en-GB";
+    utterance.rate = 0.92;
+    utterance.onboundary = (event) => updateProgress(Math.min(0.99, event.charIndex / script.length));
+    utterance.onend = complete;
+    utterance.onerror = complete;
+    updateProgress(0);
+    setStatus("playing");
+    window.speechSynthesis.speak(utterance);
+    startTimer();
+  };
+  const toggle = () => {
+    if (status === "playing") {
+      window.speechSynthesis.pause();
+      clearTimer();
+      setStatus("paused");
+    } else if (status === "paused") {
+      window.speechSynthesis.resume();
+      setStatus("playing");
+      startTimer();
+    } else play();
   };
 
   return (
-    <div className="mt-5 flex flex-wrap items-center gap-3 rounded-2xl bg-muted p-4">
-      <Button onClick={play} disabled={playing}>
-        <Volume2 className="h-4 w-4" /> {playing ? "Playing…" : "Play audio"}
-      </Button>
-      <p className="text-sm text-muted-foreground">
-        {supported ? "Listen first — the answer options appear after the audio." : "Audio isn't supported in this browser; tap to show the options."}
+    <div className="mt-5 rounded-2xl bg-muted p-4">
+      <div className="flex flex-wrap items-center gap-3">
+        <Button onClick={toggle} variant={status === "ended" ? "outline" : "primary"}>
+          {status === "playing" ? <Pause className="h-4 w-4" /> : status === "idle" ? <Volume2 className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+          {supported ? status === "playing" ? "Pause audio" : status === "paused" ? "Resume audio" : status === "ended" ? "Play again" : "Play audio" : "Show answer options"}
+        </Button>
+        {status !== "idle" && supported && <Button variant="outline" onClick={play}><RotateCcw className="h-4 w-4" />Replay</Button>}
+      </div>
+      <ProgressBar value={progress * 100} className="mt-4" aria-label="Listening audio progress" />
+      <p className="mt-3 text-sm text-muted-foreground">
+        {supported ? status === "ended" ? "Audio complete — choose your answer." : "Listen first — the answer options appear after the audio." : "Audio isn't supported in this browser; use the button above to continue."}
       </p>
     </div>
   );

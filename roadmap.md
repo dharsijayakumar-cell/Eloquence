@@ -37,4 +37,5 @@
 - [ ] Path-scoped scores, resume, badges, mistakes, 7/10 passing and missed-only retry
 - [ ] Homepage showcase and assigned-path dashboard cards, preserving the original journey
 - [ ] Verify structure, persistence, matching proficiency and existing features
-- [ ] Populate final question banks (waiting for owner-supplied batches)
+- [x] Populate and verify all 150 Advanced questions with server-side answer validation
+- [ ] Populate Beginner, Elementary and Intermediate banks (waiting for owner-supplied batches)
