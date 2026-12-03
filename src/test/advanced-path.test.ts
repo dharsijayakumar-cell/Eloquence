@@ -53,6 +53,7 @@ describe("Advanced question bank", () => {
   it("uses a 7/10 pass mark and sequential unlocking", () => {
     expect(PATH_PASS_MARK).toBe(7);
     expect(getPathQuiz("advanced", 1)?.passMark).toBe(7);
+    expect(getPathQuiz("advanced", 1)).toBe(getPathQuiz("advanced", 1));
     expect(isPathLevelUnlocked(1, [])).toBe(true);
     expect(isPathLevelUnlocked(2, [])).toBe(false);
     expect(isPathLevelUnlocked(2, [1])).toBe(true);

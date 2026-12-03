@@ -33,9 +33,9 @@
 - [x] Test multiple levels, refreshes, browser navigation and reopening
 
 ## Four-path foundation
-- [ ] Separate 15-level catalogues and empty owner-supplied question banks for four proficiency paths
-- [ ] Path-scoped scores, resume, badges, mistakes, 7/10 passing and missed-only retry
-- [ ] Homepage showcase and assigned-path dashboard cards, preserving the original journey
-- [ ] Verify structure, persistence, matching proficiency and existing features
+- [x] Separate 15-level catalogues and empty owner-supplied question banks for four proficiency paths
+- [x] Path-scoped scores, resume, badges, mistakes, 7/10 passing and missed-only retry
+- [x] Homepage showcase and assigned-path dashboard cards, preserving the original journey
+- [x] Verify structure, persistence, matching proficiency and existing features
 - [x] Populate and verify all 150 Advanced questions with server-side answer validation
 - [ ] Populate Beginner, Elementary and Intermediate banks (waiting for owner-supplied batches)

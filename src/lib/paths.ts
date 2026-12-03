@@ -55,10 +55,17 @@ export function validatePathBanks(banks: Record<PathId, Record<number, Quiz<Base
   }
   return issues;
 }
+const PATH_BANK_ISSUES = validatePathBanks(PATH_BANKS);
+const PATH_QUIZ_CACHE = new Map<string, Quiz<BaseQuestion>>();
 export function getPathQuiz(pathId: PathId, levelId: number): Quiz<BaseQuestion> | undefined {
+  const key = `${pathId}:${levelId}`;
+  const cached = PATH_QUIZ_CACHE.get(key);
+  if (cached) return cached;
   const quiz = PATH_BANKS[pathId][levelId];
-  if (!quiz || validatePathBanks(PATH_BANKS).length) return undefined;
-  return { ...quiz, passMark: PATH_PASS_MARK, badge: PATH_LEVELS[pathId].find((l) => l.id === levelId)?.badge ?? quiz.badge };
+  if (!quiz || PATH_BANK_ISSUES.length) return undefined;
+  const resolved = { ...quiz, passMark: PATH_PASS_MARK, badge: PATH_LEVELS[pathId].find((l) => l.id === levelId)?.badge ?? quiz.badge };
+  PATH_QUIZ_CACHE.set(key, resolved);
+  return resolved;
 }
 export function isPathLevelUnlocked(levelId: number, completed: number[]): boolean {
   return Number.isInteger(levelId) && levelId >= 1 && levelId <= 15 && (levelId === 1 || completed.includes(levelId - 1));
