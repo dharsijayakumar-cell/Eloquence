@@ -5,6 +5,7 @@ import { BEGINNER_BANK } from "./question-banks/beginner";
 import { ELEMENTARY_BANK } from "./question-banks/elementary";
 import { INTERMEDIATE_BANK } from "./question-banks/intermediate";
 import { ADVANCED_BANK } from "./question-banks/advanced";
+import { categoriseAdvanced } from "./question-banks/categories";
 
 export type PathId = EnglishLevel;
 export const PATH_PASS_MARK = 7;
@@ -18,7 +19,7 @@ export const PATHS: { id: PathId; label: string; tagline: string; tone: Level["t
 ];
 export function isPathId(value: unknown): value is PathId { return PATHS.some((path) => path.id === value); }
 export const PATH_BANKS: Record<PathId, Record<number, Quiz<BaseQuestion>>> = {
-  beginner: BEGINNER_BANK, elementary: ELEMENTARY_BANK, intermediate: INTERMEDIATE_BANK, advanced: ADVANCED_BANK,
+  beginner: BEGINNER_BANK, elementary: ELEMENTARY_BANK, intermediate: INTERMEDIATE_BANK, advanced: categoriseAdvanced(ADVANCED_BANK),
 };
 const TITLES: Record<PathId, string[]> = {
   beginner: ["Everyday Foundations", "People and Places", "Everyday Actions", "Questions That Connect", "Describing Your World", "Time and Routines", "Past Experiences", "Plans and Possibilities", "Everyday Comparisons", "Clear Instructions", "Reading Everyday Messages", "Practical Conversations", "Connecting Ideas", "Finding Your Voice", "Everyday Confidence"],

@@ -14,6 +14,8 @@ import { cn } from "@/lib/utils";
 import { advanceQuizSession, newQuizSession, resumeQuizSession, retryQuizSession, selectQuizAnswer, type QuizSession } from "@/lib/quiz-session";
 import { PATH_LEVELS, type PathId } from "@/lib/paths";
 import { validateAdvancedAnswer } from "@/lib/advanced-quiz.functions";
+import { PathCompletion } from "./PathCompletion";
+import { isPathComplete } from "@/lib/path-certificates";
 
 interface AnswerFeedback {
   correct: boolean;
@@ -92,6 +94,7 @@ export function QuizRunner({ quiz, level, alreadyCompleted, pathId, practiceQues
 
   if (done) {
     const passed = hasPassed(correctSet.size, passMark);
+    if (passed && pathId && level.id === 15 && isPathComplete(app.paths[pathId])) return <PathCompletion pathId={pathId} />;
     const next = (pathId ? PATH_LEVELS[pathId] : LEVELS).find((l) => l.id === level.id + 1);
     return (
       <div className="surface rise-in p-8 text-center">

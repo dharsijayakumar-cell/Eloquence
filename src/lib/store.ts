@@ -5,6 +5,7 @@ import { QUIZZES, isScored } from "./quizzes";
 import type { QuizSession } from "./quiz-session";
 import { getPathQuiz, isPathLevelUnlocked, type PathId } from "./paths";
 import { checkpointPath, emptyPathProgress, recordPathSelection, type PathAnswerOutcome, type PathProgress } from "./path-progress";
+import { isPathComplete, nextProficiency } from "./path-certificates";
 
 export type ThemeName = "warm-light" | "night-shade";
 
@@ -114,6 +115,13 @@ export const actions = {
   },
   setTheme(theme: ThemeName) {
     setState({ theme });
+  },
+  continuePath(pathId: PathId) {
+    load();
+    const next = nextProficiency(pathId);
+    if (!state.profile || !next || !isPathComplete(state.paths[pathId])) return;
+    setState({ profile: { ...state.profile, englishLevel: next } });
+    return next;
   },
   resetAll() {
     setState({ profile: null, progress: EMPTY_PROGRESS, learning: EMPTY_LEARNING, quizSessions: {}, paths: {} });

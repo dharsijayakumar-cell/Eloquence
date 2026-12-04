@@ -5,6 +5,7 @@ import { emptyPathProgress } from "@/lib/path-progress";
 import { useAppState } from "@/lib/store";
 import { toneClasses } from "@/lib/levels";
 import { btn, ProgressBar } from "./ui-kit";
+import { PathCompletion } from "./PathCompletion";
 
 export function PathLearning() {
   const { profile, paths } = useAppState();
@@ -23,6 +24,7 @@ export function PathLearning() {
       <div><p className="text-sm text-muted-foreground">Path badges</p><p className="mt-1 font-display text-2xl">{progress.badges.length} / 15</p></div>
     </div>
     {progress.badges.length > 0 && <ul className="mt-4 flex flex-wrap gap-3">{progress.badges.map((badge) => <li key={badge} className="inline-flex items-center gap-2 text-sm"><Medal className={`h-4 w-4 ${tone.text}`} />{badge}</li>)}</ul>}
+    <PathCompletion pathId={path.id} />
     <ol className="mt-7 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {PATH_LEVELS[path.id].map((level) => {
         const complete = progress.completedLevels.includes(level.id);

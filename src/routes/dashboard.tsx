@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { CompanionEncouragement } from "@/components/CompanionEncouragement";
 import { CategoryProgress, StreakBadges } from "@/components/LearningInsights";
 import { dashboardMessage } from "@/lib/learning";
-import { CertificateSection } from "@/components/Certificate";
+import { PathCertificates } from "@/components/PathCertificates";
 import { LevelJourney } from "@/components/LevelJourney";
 import { englishLevelLabel, goalLabel, recommendationFor } from "@/lib/recommendations";
 import { AppHeader } from "@/components/AppHeader";
@@ -143,7 +143,7 @@ function Dashboard() {
         <CategoryProgress />
         <StreakBadges />
 
-        <CertificateSection />
+        <PathCertificates />
       </main>
     </div>
   );

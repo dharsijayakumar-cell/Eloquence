@@ -38,4 +38,12 @@
 - [x] Homepage showcase and assigned-path dashboard cards, preserving the original journey
 - [x] Verify structure, persistence, matching proficiency and existing features
 - [x] Populate and verify all 150 Advanced questions with server-side answer validation
-- [ ] Populate Beginner, Elementary and Intermediate banks (waiting for owner-supplied batches)
+- [x] Populate Intermediate bank with all 150 owner-supplied, categorised questions
+- [ ] Populate Beginner and Elementary banks (waiting for owner-supplied batches)
+
+## Category tracking and proficiency certificates
+- [ ] Use the selected proficiency's catalogue and saved attempts for dashboard category statistics
+- [ ] Classify available path questions using the owner's category definitions without altering Intermediate assignments
+- [ ] Persist one completion certificate per path only after all 15 levels pass at 7/10 or higher
+- [ ] Add final-path completion choices and four dashboard certificate cards
+- [ ] Test category data, all four completion flows, continuation, persistence and PDF output

@@ -12,11 +12,13 @@ export function CertificateCard({
   date,
   id,
   preview,
+  pathLabel,
 }: {
   name: string;
   date?: string | undefined;
   id?: string | undefined;
   preview: boolean;
+  pathLabel?: string;
 }) {
   return (
     <div className="relative overflow-hidden rounded-md bg-cert-ink p-1.5 shadow-lift sm:p-2">
@@ -43,6 +45,7 @@ export function CertificateCard({
           <div className="flex flex-col items-center">
             <p className="font-display text-[9px] italic opacity-75 sm:text-sm">This certificate is proudly presented to</p>
             <p className="mt-0.5 border-b border-gold/70 px-6 pb-0.5 font-display text-base font-semibold italic sm:mt-1 sm:px-12 sm:text-4xl">{name}</p>
+            {pathLabel && <p className="mt-1 font-display text-[9px] font-semibold sm:text-base">{pathLabel} English Learning Path</p>}
             <p className="mt-1.5 max-w-md text-[8px] leading-relaxed opacity-75 sm:mt-3 sm:text-xs">
               For successfully completing all 15 levels of ELOQUENCE and demonstrating dedication to improving English
               language skills.
@@ -121,7 +124,7 @@ export function CertificateSection() {
 
       <div className={cn("mx-auto mt-6 max-w-2xl", !unlocked && "opacity-90")}>
         <CertificateCard
-          name={unlocked ? profile!.name : "Eloquence Learner"}
+          name={unlocked ? profile?.name ?? "Eloquence Learner" : "Eloquence Learner"}
           date={unlocked ? date : undefined}
           id={unlocked ? progress.certificateId : undefined}
           preview={!unlocked}

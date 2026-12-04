@@ -2,6 +2,8 @@ import { EMPTY_LEARNING, recordAnswer, type Category, type LearningProgress } fr
 import { advanceQuizSession, type QuizSession } from "./quiz-session";
 import { PATH_PASS_MARK, type PathId } from "./paths";
 import { XP_PER_CORRECT, type BaseQuestion, type Quiz } from "./quizzes";
+import { isPathComplete, type PathCertificate } from "./path-certificates";
+import { newCertificateId } from "./certificate";
 
 export interface Mistake {
   pathId: PathId;
@@ -23,6 +25,7 @@ export interface PathProgress {
   sessions: Record<number, QuizSession>;
   mistakes: Mistake[];
   learning: LearningProgress;
+  certificate?: PathCertificate;
 }
 export interface PathAnswerOutcome {
   correct: boolean;
@@ -32,12 +35,16 @@ export interface PathAnswerOutcome {
 export function emptyPathProgress(): PathProgress {
   return { completedLevels: [], xp: 0, badges: [], scores: {}, sessions: {}, mistakes: [], learning: { ...EMPTY_LEARNING } };
 }
-export function checkpointPath(progress: PathProgress, quiz: Quiz<BaseQuestion>, session: QuizSession): PathProgress {
+export function checkpointPath(progress: PathProgress, quiz: Quiz<BaseQuestion>, session: QuizSession, now: number = Date.now()): PathProgress {
   const sessions = { ...progress.sessions };
   if (session.done) delete sessions[quiz.levelId];
   else sessions[quiz.levelId] = session;
   if (!session.done || session.correct.length < PATH_PASS_MARK || progress.completedLevels.includes(quiz.levelId)) return { ...progress, sessions };
-  return { ...progress, sessions, completedLevels: [...progress.completedLevels, quiz.levelId].sort((a, b) => a - b), xp: progress.xp + session.correct.length * XP_PER_CORRECT, badges: [...progress.badges, quiz.badge], scores: { ...progress.scores, [quiz.levelId]: { firstAttempt: session.firstAttempt ?? session.correct.length, score: session.correct.length } } };
+  const completed: PathProgress = { ...progress, sessions, completedLevels: [...progress.completedLevels, quiz.levelId].sort((a, b) => a - b), xp: progress.xp + session.correct.length * XP_PER_CORRECT, badges: [...progress.badges, quiz.badge], scores: { ...progress.scores, [quiz.levelId]: { firstAttempt: session.firstAttempt ?? session.correct.length, score: session.correct.length } } };
+  if (isPathComplete(completed) && !completed.certificate) {
+    completed.certificate = { id: newCertificateId(new Date(now)), completedAt: new Date(now).toISOString() };
+  }
+  return completed;
 }
 export function recordPathSelection(progress: PathProgress, pathId: PathId, quiz: Quiz<BaseQuestion>, session: QuizSession, now: number, outcome?: PathAnswerOutcome) {
   const index = session.queue[session.i];
@@ -54,5 +61,5 @@ export function recordPathSelection(progress: PathProgress, pathId: PathId, quiz
   const mistake: Mistake = { pathId, levelId: quiz.levelId, questionNumber: index + 1, prompt: question.prompt, selectedAnswer: question.options[session.picked] ?? "", correctAnswer, explanation, answeredAt: new Date(now).toISOString(), ...(question.category ? { category: question.category } : {}) };
   // Final answers complete atomically, even if the learner leaves before See results.
   const checkpoint = session.i + 1 === session.queue.length ? advanceQuizSession(session, quiz) : session;
-  return { progress: checkpointPath({ ...progress, learning: result.learning, mistakes: correct ? progress.mistakes : [...progress.mistakes, mistake] }, quiz, checkpoint), earned: result.earned };
+  return { progress: checkpointPath({ ...progress, learning: result.learning, mistakes: correct ? progress.mistakes : [...progress.mistakes, mistake] }, quiz, checkpoint, now), earned: result.earned };
 }

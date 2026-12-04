@@ -11,9 +11,10 @@ export interface CertificateData {
   name: string;
   date: string;
   id: string;
+  pathLabel?: string;
 }
 
-async function buildPdf({ name, date, id }: CertificateData) {
+export async function buildCertificatePdf({ name, date, id, pathLabel }: CertificateData) {
   const { jsPDF } = await import("jspdf");
   const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
   const W = 297;
@@ -65,7 +66,7 @@ async function buildPdf({ name, date, id }: CertificateData) {
 
   doc.setTextColor(...navy);
   doc.setFont("times", "bolditalic");
-  doc.setFontSize(38);
+  doc.setFontSize(Math.min(38, 38 * 220 / Math.max(220, doc.getTextWidth(name))));
   doc.text(name, C, 100, { align: "center" });
   doc.setDrawColor(...gold); doc.setLineWidth(0.4);
   doc.line(C - 75, 106, C + 75, 106);
@@ -73,8 +74,13 @@ async function buildPdf({ name, date, id }: CertificateData) {
   doc.setTextColor(...soft);
   doc.setFont("helvetica", "normal");
   doc.setFontSize(12);
-  doc.text("For successfully completing all 15 levels of ELOQUENCE and demonstrating", C, 120, { align: "center" });
-  doc.text("dedication to improving English language skills.", C, 127, { align: "center" });
+  if (pathLabel) {
+    doc.setFont("times", "bold"); doc.setFontSize(15);
+    doc.text(`${pathLabel} English Learning Path`, C, 115, { align: "center" });
+    doc.setFont("helvetica", "normal"); doc.setFontSize(11);
+  }
+  doc.text("For successfully completing all 15 levels of ELOQUENCE and demonstrating", C, pathLabel ? 124 : 120, { align: "center" });
+  doc.text("dedication to improving English language skills.", C, pathLabel ? 131 : 127, { align: "center" });
 
   // Signature (left) and date (right)
   doc.setTextColor(...navy);
@@ -104,13 +110,13 @@ async function buildPdf({ name, date, id }: CertificateData) {
 
 /** Generates the certificate as a real landscape A4 PDF and downloads it. */
 export async function downloadCertificatePdf(data: CertificateData): Promise<void> {
-  const doc = await buildPdf(data);
+  const doc = await buildCertificatePdf(data);
   doc.save(`ELOQUENCE-Certificate-${data.id}.pdf`);
 }
 
 /** Opens the certificate PDF in a new tab with the print dialog. */
 export async function printCertificatePdf(data: CertificateData): Promise<void> {
-  const doc = await buildPdf(data);
+  const doc = await buildCertificatePdf(data);
   doc.autoPrint();
   window.open(doc.output("bloburl"), "_blank");
 }

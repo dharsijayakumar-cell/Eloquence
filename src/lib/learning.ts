@@ -1,4 +1,4 @@
-import type { Quiz } from "./quizzes";
+import type { BaseQuestion, Quiz } from "./quizzes";
 
 export const CATEGORIES = ["Grammar", "Vocabulary", "Reading", "Listening"] as const;
 export type Category = (typeof CATEGORIES)[number];
@@ -29,7 +29,7 @@ export const EMPTY_LEARNING: LearningProgress = {
   streakBadges: [], lastActiveAt: null, activity: null,
 };
 /** Existing questions only; future levels are included automatically when authored. */
-export function questionCatalogue(quizzes: Record<number, Quiz>) {
+export function questionCatalogue(quizzes: Record<number, Quiz<BaseQuestion>>) {
   return Object.values(quizzes).flatMap((quiz) => quiz.questions.map((question, index) => ({
     key: `${quiz.levelId}:${index + 1}`, levelId: quiz.levelId, number: index + 1, question,
   })));
@@ -49,7 +49,7 @@ export function recordAnswer(progress: LearningProgress, key: string, correct: b
   };
   return { learning, earned };
 }
-export function categoryStats(quizzes: Record<number, Quiz>, progress: LearningProgress) {
+export function categoryStats(quizzes: Record<number, Quiz<BaseQuestion>>, progress: LearningProgress) {
   const catalogue = questionCatalogue(quizzes);
   return CATEGORIES.map((category) => {
     const questions = catalogue.filter(({ key, question }) => (progress.categories[key] ?? question.category) === category);
