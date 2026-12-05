@@ -42,8 +42,14 @@
 - [ ] Populate Beginner and Elementary banks (waiting for owner-supplied batches)
 
 ## Category tracking and proficiency certificates
-- [ ] Use the selected proficiency's catalogue and saved attempts for dashboard category statistics
-- [ ] Classify available path questions using the owner's category definitions without altering Intermediate assignments
-- [ ] Persist one completion certificate per path only after all 15 levels pass at 7/10 or higher
-- [ ] Add final-path completion choices and four dashboard certificate cards
-- [ ] Test category data, all four completion flows, continuation, persistence and PDF output
+- [x] Use the selected proficiency's catalogue and saved attempts for dashboard category statistics
+- [x] Classify available path questions using the owner's category definitions without altering Intermediate assignments
+- [x] Persist one completion certificate per path only after all 15 levels pass at 7/10 or higher
+- [x] Add final-path completion choices and four dashboard certificate cards
+- [x] Test category data, all four completion flows, continuation, persistence and PDF output
+
+## Intermediate explanations and mixed attempts
+- [x] Add all 150 owner-supplied explanations to their exact Intermediate questions
+- [x] Shuffle each new Intermediate attempt without adjacent category blocks and preserve resumed order
+- [x] Show post-answer feedback without revealing listening transcripts
+- [x] Verify all levels, 7/10 passing, resume, mobile/desktop and both themes

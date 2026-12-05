@@ -38,7 +38,8 @@ export function QuizRunner({ quiz, level, alreadyCompleted, pathId, practiceQues
   const app = useAppState();
   const learning = pathId ? app.paths[pathId]?.learning ?? EMPTY_LEARNING : app.learning;
   const quizSessions = pathId ? app.paths[pathId]?.sessions : app.quizSessions;
-  const [session, setSession] = useState(() => practiceIndex !== undefined ? { ...newQuizSession(quiz), queue: [practiceIndex] } : resumeQuizSession(quiz, alreadyCompleted ? undefined : quizSessions?.[level.id]));
+  const shuffleQuestions = pathId === "intermediate";
+  const [session, setSession] = useState(() => practiceIndex !== undefined ? { ...newQuizSession(quiz), queue: [practiceIndex] } : resumeQuizSession(quiz, alreadyCompleted ? undefined : quizSessions?.[level.id], shuffleQuestions));
   const { queue, i, picked, runCorrect, firstAttempt, roundDone, done } = session;
   const correctSet = new Set(session.correct);
   const [celebration, setCelebration] = useState(0);
@@ -75,11 +76,11 @@ export function QuizRunner({ quiz, level, alreadyCompleted, pathId, practiceQues
   const updateSession = (next: QuizSession) => { persist(next); setSession(next); };
 
   const restart = () => {
-    updateSession(newQuizSession(quiz));
+    updateSession(newQuizSession(quiz, shuffleQuestions));
     setHeard(false); setNewBadge(null); setCompanionMessage(COMPANION_MESSAGES.ready); setFeedback({}); setValidationError(null);
   };
   const retryMissed = () => {
-    updateSession(retryQuizSession(session, quiz));
+    updateSession(retryQuizSession(session, quiz, shuffleQuestions));
     setHeard(false); setNewBadge(null); setFeedback({}); setValidationError(null);
   };
 
@@ -235,10 +236,24 @@ export function QuizRunner({ quiz, level, alreadyCompleted, pathId, practiceQues
       {pending && <p role="status" className="mt-4 text-sm text-muted-foreground">Checking your answer…</p>}
       {validationError && <p role="alert" className="mt-4 text-sm text-destructive">{validationError}</p>}
       {picked !== null && (!quiz.secure || currentFeedback) && (
-        <div className="rise-in mt-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-muted p-4">
-          <p className="text-sm">{!isScored(q) ? <><strong>Response submitted for review.</strong> This answer isn't scored automatically.</> : <>{!lastWasCorrect && correctIndex !== undefined && <><strong>Not quite.</strong> The correct answer is <strong>“{q.options[correctIndex]}”</strong>. </>}</>} {explanation}{q.script && <span className="mt-2 block text-muted-foreground">Transcript: “{q.script}”</span>}</p>
-          <Button onClick={advance}>{i + 1 < queue.length ? "Next question" : "See results"}</Button>
-        </div>
+        pathId === "intermediate" ? (
+          <div data-testid="intermediate-feedback" role="status" className={cn("rise-in mt-5 rounded-2xl border p-4 sm:p-5", lastWasCorrect ? "border-sky bg-sky-soft" : "border-coral bg-coral-soft")}>
+            <div className="flex items-start gap-3">
+              {lastWasCorrect ? <Check className="mt-0.5 h-5 w-5 shrink-0 text-sky" /> : <X className="mt-0.5 h-5 w-5 shrink-0 text-coral" />}
+              <div className="min-w-0 flex-1">
+                <p className="font-semibold">{lastWasCorrect ? "Correct" : "Incorrect"}</p>
+                {correctIndex !== undefined && <p className="mt-2 text-sm">Correct answer: <strong>{q.options[correctIndex]}</strong></p>}
+                <p className="mt-2 text-sm leading-6 text-muted-foreground">{explanation}</p>
+              </div>
+            </div>
+            <div className="mt-4 flex justify-end"><Button onClick={advance}>{i + 1 < queue.length ? "Next question" : "See results"}</Button></div>
+          </div>
+        ) : (
+          <div className="rise-in mt-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-muted p-4">
+            <p className="text-sm">{!isScored(q) ? <><strong>Response submitted for review.</strong> This answer isn't scored automatically.</> : <>{!lastWasCorrect && correctIndex !== undefined && <><strong>Not quite.</strong> The correct answer is <strong>“{q.options[correctIndex]}”</strong>. </>}</>} {explanation}{q.script && <span className="mt-2 block text-muted-foreground">Transcript: “{q.script}”</span>}</p>
+            <Button onClick={advance}>{i + 1 < queue.length ? "Next question" : "See results"}</Button>
+          </div>
+        )
       )}
     </div>
   );

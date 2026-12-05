@@ -6,6 +6,7 @@ import { ELEMENTARY_BANK } from "./question-banks/elementary";
 import { INTERMEDIATE_BANK } from "./question-banks/intermediate";
 import { ADVANCED_BANK } from "./question-banks/advanced";
 import { categoriseAdvanced } from "./question-banks/categories";
+import { INTERMEDIATE_EXPLANATIONS } from "./question-banks/intermediate-explanations";
 
 export type PathId = EnglishLevel;
 export const PATH_PASS_MARK = 7;
@@ -64,7 +65,13 @@ export function getPathQuiz(pathId: PathId, levelId: number): Quiz<BaseQuestion>
   if (cached) return cached;
   const quiz = PATH_BANKS[pathId][levelId];
   if (!quiz || PATH_BANK_ISSUES.length) return undefined;
-  const resolved = { ...quiz, passMark: PATH_PASS_MARK, badge: PATH_LEVELS[pathId].find((l) => l.id === levelId)?.badge ?? quiz.badge };
+  const explanations = pathId === "intermediate" ? INTERMEDIATE_EXPLANATIONS[levelId] : undefined;
+  const resolved: Quiz<BaseQuestion> = {
+    ...quiz,
+    questions: explanations ? quiz.questions.map((question, index) => "explain" in question ? { ...question, explain: explanations[index] ?? question.explain } : question) : quiz.questions,
+    passMark: PATH_PASS_MARK,
+    badge: PATH_LEVELS[pathId].find((l) => l.id === levelId)?.badge ?? quiz.badge,
+  };
   PATH_QUIZ_CACHE.set(key, resolved);
   return resolved;
 }
