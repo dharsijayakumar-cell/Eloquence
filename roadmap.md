@@ -39,7 +39,8 @@
 - [x] Verify structure, persistence, matching proficiency and existing features
 - [x] Populate and verify all 150 Advanced questions with server-side answer validation
 - [x] Populate Intermediate bank with all 150 owner-supplied, categorised questions
-- [ ] Populate Beginner and Elementary banks (waiting for owner-supplied batches)
+- [x] Populate and verify all 150 Elementary questions with secure answers, mixed categories and listening audio
+- [ ] Populate Beginner bank (waiting for the owner-supplied batch)
 
 ## Category tracking and proficiency certificates
 - [x] Use the selected proficiency's catalogue and saved attempts for dashboard category statistics

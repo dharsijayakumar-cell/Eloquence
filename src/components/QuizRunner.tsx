@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 import { advanceQuizSession, newQuizSession, resumeQuizSession, retryQuizSession, selectQuizAnswer, type QuizSession } from "@/lib/quiz-session";
 import { PATH_LEVELS, type PathId } from "@/lib/paths";
 import { validateAdvancedAnswer } from "@/lib/advanced-quiz.functions";
+import { validateElementaryAnswer } from "@/lib/elementary-quiz.functions";
 import { PathCompletion } from "./PathCompletion";
 import { isPathComplete } from "@/lib/path-certificates";
 
@@ -51,6 +52,7 @@ export function QuizRunner({ quiz, level, alreadyCompleted, pathId, practiceQues
   const [pending, setPending] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
   const checkAdvancedAnswer = useServerFn(validateAdvancedAnswer);
+  const checkElementaryAnswer = useServerFn(validateElementaryAnswer);
   const questionIndex = queue[i];
   const q = questionIndex === undefined ? undefined : quiz.questions[questionIndex];
   const currentFeedback = questionIndex === undefined ? undefined : feedback[questionIndex];
@@ -150,11 +152,12 @@ export function QuizRunner({ quiz, level, alreadyCompleted, pathId, practiceQues
   const choose = async (idx: number) => {
     if (picked !== null || pending || !isScored(q)) return;
     if (quiz.secure) {
-      if (pathId !== "advanced") return;
+      if (pathId !== "advanced" && pathId !== "elementary") return;
       setPending(true);
       setValidationError(null);
       try {
-        const result = await checkAdvancedAnswer({ data: { levelId: level.id, questionNumber: questionIndex + 1, selected: idx } });
+        const input = { data: { levelId: level.id, questionNumber: questionIndex + 1, selected: idx } };
+        const result = pathId === "elementary" ? await checkElementaryAnswer(input) : await checkAdvancedAnswer(input);
         const next = selectQuizAnswer(session, quiz, idx, result.correct);
         const earned = practice ? undefined : actions.recordPathAnswer(pathId, level.id, next, result);
         setFeedback((saved) => ({ ...saved, [questionIndex]: result }));
@@ -250,7 +253,7 @@ export function QuizRunner({ quiz, level, alreadyCompleted, pathId, practiceQues
           </div>
         ) : (
           <div className="rise-in mt-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-muted p-4">
-            <p className="text-sm">{!isScored(q) ? <><strong>Response submitted for review.</strong> This answer isn't scored automatically.</> : <>{!lastWasCorrect && correctIndex !== undefined && <><strong>Not quite.</strong> The correct answer is <strong>“{q.options[correctIndex]}”</strong>. </>}</>} {explanation}{q.script && <span className="mt-2 block text-muted-foreground">Transcript: “{q.script}”</span>}</p>
+            <p className="text-sm">{!isScored(q) ? <><strong>Response submitted for review.</strong> This answer isn't scored automatically.</> : <>{!lastWasCorrect && correctIndex !== undefined && <><strong>Not quite.</strong> The correct answer is <strong>“{q.options[correctIndex]}”</strong>. </>}</>} {explanation}{q.script && pathId !== "elementary" && <span className="mt-2 block text-muted-foreground">Transcript: “{q.script}”</span>}</p>
             <Button onClick={advance}>{i + 1 < queue.length ? "Next question" : "See results"}</Button>
           </div>
         )
