@@ -14,3 +14,11 @@ export const validateElementaryAnswer = createServerFn({ method: "POST" })
     const { validateElementarySelection } = await import("./question-banks/elementary-answers.server");
     return validateElementarySelection(data.levelId, data.questionNumber, data.selected);
   });
+
+/** Validates one submitted Beginner answer without shipping its key to the browser. */
+export const validateBeginnerAnswer = createServerFn({ method: "POST" })
+  .inputValidator((input) => selectionSchema.parse(input))
+  .handler(async ({ data }) => {
+    const { validateBeginnerSelection } = await import("./question-banks/beginner-answers.server");
+    return validateBeginnerSelection(data.levelId, data.questionNumber, data.selected);
+  });

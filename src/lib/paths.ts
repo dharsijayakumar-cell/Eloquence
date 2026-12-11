@@ -23,7 +23,7 @@ export const PATH_BANKS: Record<PathId, Record<number, Quiz<BaseQuestion>>> = {
   beginner: BEGINNER_BANK, elementary: ELEMENTARY_BANK, intermediate: INTERMEDIATE_BANK, advanced: categoriseAdvanced(ADVANCED_BANK),
 };
 const TITLES: Record<PathId, string[]> = {
-  beginner: ["Everyday Foundations", "People and Places", "Everyday Actions", "Questions That Connect", "Describing Your World", "Time and Routines", "Past Experiences", "Plans and Possibilities", "Everyday Comparisons", "Clear Instructions", "Reading Everyday Messages", "Practical Conversations", "Connecting Ideas", "Finding Your Voice", "Everyday Confidence"],
+  beginner: ["Everyday English Foundations", "Building Daily Communication", "Understanding Everyday Situations", "Improving Sentence Accuracy", "Confident Everyday English", "Talking About Routines", "Asking and Giving Information", "Making Simple Plans", "Understanding Instructions", "Describing Experiences", "Simple Problem-Solving English", "Understanding Simple Comparisons", "Communicating with Confidence", "Using English in Different Settings", "Beginner Confidence Check"],
   elementary: ["Building Confidence", "Expressing Yourself", "Using English in Context", "Accuracy and Clarity", "Developing Independence", "Communicating with Precision", "Understanding Nuance", "Structured Thinking", "Developing Analytical Skills", "Contextual Fluency", "Interpreting Information", "Reasoning Through Language", "Critical Comprehension", "Refining Language Skills", "Elementary Mastery"],
   intermediate: ["Building Accuracy", "Expressing Ideas Clearly", "Understanding Context", "Applying Grammar and Vocabulary", "Sentence Structure and Interpretation", "Understanding Nuances", "Advanced Intermediate Expressions", "Critical Understanding", "Complex Language Use", "Inference and Precision", "Evaluating Arguments", "Advanced Intermediate Comprehension", "Subtle Meaning and Reasoning", "Complex Interpretation", "Intermediate Mastery Challenge"],
   advanced: ["Linguistic Precision", "The Art of Expression", "Beyond Literal Meaning", "Precision and Perspective", "The Power of Nuance", "Rhetoric and Reasoning", "Academic Mastery", "Language in Context", "Critical Interpretation", "The Art of Persuasion", "Intellectual Discourse", "Advanced Comprehension", "Language and Influence", "Mastering Complexity", "The Pinnacle of Eloquence"],
@@ -36,6 +36,8 @@ function makeLevels(pathId: PathId): Level[] {
   return TITLES[pathId].map((title, index) => ({ id: index + 1, title, focus: `${path?.label ?? pathId} · Stage ${index + 1} of 15`, badge: `${path?.label ?? pathId}: ${title}`, tone: path?.tone ?? "coral" }));
 }
 /** Reject partial, duplicated, incorrectly mapped or speaking banks instead of silently publishing them. */
+/** Owner-supplied repeats kept verbatim (path:level:question). Beginner L7 Q5 repeats L5 Q2. */
+const SUPPLIED_REPEATS = new Set(["beginner:7:5"]);
 export function validatePathBanks(banks: Record<PathId, Record<number, Quiz<BaseQuestion>>>): string[] {
   const issues: string[] = [];
   const prompts = new Set<string>();
@@ -43,9 +45,9 @@ export function validatePathBanks(banks: Record<PathId, Record<number, Quiz<Base
     const level = Number(id);
     if (!Number.isInteger(level) || level < 1 || level > 15 || quiz.levelId !== level) issues.push(`${path.id}:${id}: invalid level`);
     if (quiz.questions.length !== 10) issues.push(`${path.id}:${id}: expected 10 questions`);
-    for (const q of quiz.questions) {
+    for (const [qIndex, q] of quiz.questions.entries()) {
       const key = `${q.prompt.trim().toLowerCase().replace(/\s+/g, " ")}|${q.options.map((option) => option.trim().toLowerCase()).join("|")}`;
-      if (!key || prompts.has(key)) issues.push(`${path.id}:${id}: empty or duplicate question`);
+      if (!key || (prompts.has(key) && !SUPPLIED_REPEATS.has(`${path.id}:${id}:${qIndex + 1}`))) issues.push(`${path.id}:${id}: empty or duplicate question`);
       prompts.add(key);
       if (q.kind === "speaking") issues.push(`${path.id}:${id}: speaking is not allowed`);
       if (q.options.length < 2 || q.options.some((o) => !o.trim()) || new Set(q.options).size !== q.options.length) issues.push(`${path.id}:${id}: invalid options`);

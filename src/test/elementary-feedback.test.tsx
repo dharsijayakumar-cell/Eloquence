@@ -10,7 +10,7 @@ import { validateElementarySelection } from "@/lib/question-banks/elementary-ans
 vi.mock("@tanstack/react-router", () => ({ Link: ({ children }: { children: ReactNode }) => <a>{children}</a> }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
 vi.mock("@/lib/advanced-quiz.functions", () => ({ validateAdvancedAnswer: vi.fn() }));
-vi.mock("@/lib/elementary-quiz.functions", () => ({ validateElementaryAnswer: async ({ data }: { data: { levelId: number; questionNumber: number; selected: number } }) => validateElementarySelection(data.levelId, data.questionNumber, data.selected) }));
+vi.mock("@/lib/elementary-quiz.functions", () => ({ validateBeginnerAnswer: vi.fn(), validateElementaryAnswer: async ({ data }: { data: { levelId: number; questionNumber: number; selected: number } }) => validateElementarySelection(data.levelId, data.questionNumber, data.selected) }));
 vi.mock("@/lib/store", () => ({ useAppState: () => ({ profile: { companion: "fox" }, paths: { elementary: { learning: EMPTY_LEARNING, sessions: {} } } }), actions: { recordPathAnswer: vi.fn(), savePathSession: vi.fn() } }));
 afterEach(cleanup);
 const quiz = getPathQuiz("elementary", 1);

@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 import { advanceQuizSession, newQuizSession, resumeQuizSession, retryQuizSession, selectQuizAnswer, type QuizSession } from "@/lib/quiz-session";
 import { PATH_LEVELS, type PathId } from "@/lib/paths";
 import { validateAdvancedAnswer } from "@/lib/advanced-quiz.functions";
-import { validateElementaryAnswer } from "@/lib/elementary-quiz.functions";
+import { validateBeginnerAnswer, validateElementaryAnswer } from "@/lib/elementary-quiz.functions";
 import { PathCompletion } from "./PathCompletion";
 import { isPathComplete } from "@/lib/path-certificates";
 
@@ -54,6 +54,8 @@ export function QuizRunner({ quiz, level, alreadyCompleted, pathId, practiceQues
   const [validationError, setValidationError] = useState<string | null>(null);
   const checkAdvancedAnswer = useServerFn(validateAdvancedAnswer);
   const checkElementaryAnswer = useServerFn(validateElementaryAnswer);
+  const checkBeginnerAnswer = useServerFn(validateBeginnerAnswer);
+  const simpleFeedback = pathId === "elementary" || pathId === "beginner";
   const questionIndex = queue[i];
   const q = questionIndex === undefined ? undefined : quiz.questions[questionIndex];
   const currentFeedback = questionIndex === undefined ? undefined : feedback[questionIndex];
@@ -87,7 +89,7 @@ export function QuizRunner({ quiz, level, alreadyCompleted, pathId, practiceQues
     setHeard(false); setNewBadge(null); setFeedback({}); setValidationError(null);
   };
 
-  const assessmentSummary = pathId === "elementary" && (done || roundDone) ? (
+  const assessmentSummary = simpleFeedback && (done || roundDone) ? (
     <div className="mt-5 border-y border-border py-4 text-left" aria-label="Assessment performance">
       <p className="text-center text-sm font-semibold">Correct answers: {correctSet.size} · Incorrect answers: {total - correctSet.size} · {done ? "Pass" : "Retry required"}</p>
       <dl className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -167,12 +169,12 @@ export function QuizRunner({ quiz, level, alreadyCompleted, pathId, practiceQues
   const choose = async (idx: number) => {
     if (picked !== null || pending || !isScored(q)) return;
     if (quiz.secure) {
-      if (pathId !== "advanced" && pathId !== "elementary") return;
+      if (pathId !== "advanced" && pathId !== "elementary" && pathId !== "beginner") return;
       setPending(true);
       setValidationError(null);
       try {
         const input = { data: { levelId: level.id, questionNumber: questionIndex + 1, selected: idx } };
-        const result = pathId === "elementary" ? await checkElementaryAnswer(input) : await checkAdvancedAnswer(input);
+        const result = pathId === "elementary" ? await checkElementaryAnswer(input) : pathId === "beginner" ? await checkBeginnerAnswer(input) : await checkAdvancedAnswer(input);
         const next = selectQuizAnswer(session, quiz, idx, result.correct);
         const earned = practice ? undefined : actions.recordPathAnswer(pathId, level.id, next, result);
         setFeedback((saved) => ({ ...saved, [questionIndex]: result }));
@@ -238,13 +240,13 @@ export function QuizRunner({ quiz, level, alreadyCompleted, pathId, practiceQues
               className={cn(
                 "flex items-center justify-between rounded-2xl border p-4 text-left font-medium transition",
                 state === "idle" && "border-border bg-card hover:-translate-y-0.5 hover:shadow-soft",
-                state === "right" && (pathId === "elementary" ? "border-transparent bg-success-soft text-foreground ring-2 ring-success" : "border-transparent bg-sky-soft text-foreground ring-2 ring-sky"),
+                state === "right" && (simpleFeedback ? "border-transparent bg-success-soft text-foreground ring-2 ring-success" : "border-transparent bg-sky-soft text-foreground ring-2 ring-sky"),
                 state === "wrong" && "quiz-wrong-option",
                 state === "dim" && "border-border opacity-50",
               )}
             >
               {o}
-              {state === "right" && <Check className={cn("h-5 w-5", pathId === "elementary" ? "text-success" : "text-sky")} />}
+              {state === "right" && <Check className={cn("h-5 w-5", simpleFeedback ? "text-success" : "text-sky")} />}
               {state === "wrong" && <X className="h-5 w-5 text-destructive" />}
             </button>
           );
@@ -254,12 +256,12 @@ export function QuizRunner({ quiz, level, alreadyCompleted, pathId, practiceQues
       {pending && <p role="status" className="mt-4 text-sm text-muted-foreground">Checking your answer…</p>}
       {validationError && <p role="alert" className="mt-4 text-sm text-destructive">{validationError}</p>}
       {picked !== null && (!quiz.secure || currentFeedback) && (
-        (pathId === "intermediate" || pathId === "elementary") ? (
-          <div data-testid={`${pathId}-feedback`} role="status" className={cn("rise-in mt-5 rounded-2xl border p-4 sm:p-5", lastWasCorrect ? (pathId === "elementary" ? "border-success bg-success-soft" : "border-sky bg-sky-soft") : "border-coral bg-coral-soft")}>
+        (pathId === "intermediate" || simpleFeedback) ? (
+          <div data-testid={`${pathId}-feedback`} role="status" className={cn("rise-in mt-5 rounded-2xl border p-4 sm:p-5", lastWasCorrect ? (simpleFeedback ? "border-success bg-success-soft" : "border-sky bg-sky-soft") : "border-coral bg-coral-soft")}>
             <div className="flex items-start gap-3">
-              {lastWasCorrect ? <Check className={cn("mt-0.5 h-5 w-5 shrink-0", pathId === "elementary" ? "text-success" : "text-sky")} /> : <X className="mt-0.5 h-5 w-5 shrink-0 text-coral" />}
+              {lastWasCorrect ? <Check className={cn("mt-0.5 h-5 w-5 shrink-0", simpleFeedback ? "text-success" : "text-sky")} /> : <X className="mt-0.5 h-5 w-5 shrink-0 text-coral" />}
               <div className="min-w-0 flex-1">
-                <p className={cn("font-semibold", pathId === "elementary" && lastWasCorrect && "text-success")}>{lastWasCorrect ? "Correct" : "Incorrect"}</p>
+                <p className={cn("font-semibold", simpleFeedback && lastWasCorrect && "text-success")}>{lastWasCorrect ? "Correct" : "Incorrect"}{pathId === "beginner" ? "!" : ""}</p>
                 {correctIndex !== undefined && <p className="mt-2 text-sm">Correct answer: <strong>{q.options[correctIndex]}</strong></p>}
                 <p className="mt-2 text-sm leading-6 text-muted-foreground">{explanation}</p>
               </div>

@@ -37,8 +37,8 @@ describe("path-specific category tracking", () => {
     expect(quizzes.every((quiz) => quiz.questions.filter((q) => q.kind === "listening").every((q) => q.category === "Listening"))).toBe(true);
     expect(categoryStats(PATH_BANKS.advanced, EMPTY_LEARNING).reduce((sum, stat) => sum + stat.total, 0)).toBe(150);
   });
-  it("does not invent Beginner questions or progress", () => {
-    expect(categoryStats(PATH_BANKS.beginner, EMPTY_LEARNING).map((stat) => stat.total)).toEqual([0, 0, 0, 0]);
+  it("counts all 150 supplied Beginner assignments", () => {
+    expect(categoryStats(PATH_BANKS.beginner, EMPTY_LEARNING).map((stat) => stat.total)).toEqual([45, 45, 30, 30]);
   });
 });
 
