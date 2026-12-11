@@ -5,13 +5,14 @@ import { CompanionEncouragement } from "@/components/CompanionEncouragement";
 import { CategoryProgress, StreakBadges } from "@/components/LearningInsights";
 import { dashboardMessage } from "@/lib/learning";
 import { PathCertificates } from "@/components/PathCertificates";
-import { LevelJourney } from "@/components/LevelJourney";
+import { emptyPathProgress } from "@/lib/path-progress";
+import { PATH_LEVEL_COUNT, isPathId } from "@/lib/paths";
 import { englishLevelLabel, goalLabel, recommendationFor } from "@/lib/recommendations";
 import { AppHeader } from "@/components/AppHeader";
 import { RequireProfile } from "@/components/RequireProfile";
 import { btn, ProgressBar } from "@/components/ui-kit";
 import { getCompanion } from "@/lib/companions";
-import { TOTAL_LEVELS, nextLevelId } from "@/lib/levels";
+const TOTAL_LEVELS = PATH_LEVEL_COUNT;
 import { actions, useAppState } from "@/lib/store";
 import { PathLearning } from "@/components/PathLearning";
 
@@ -35,14 +36,16 @@ function greeting() {
 }
 
 function Dashboard() {
-  const { profile, progress, learning } = useAppState();
+  const { profile, paths, learning } = useAppState();
+  const pathId = isPathId(profile?.englishLevel) ? profile.englishLevel : "beginner";
+  const progress = paths[pathId] ?? emptyPathProgress();
   const [companionMessage] = useState(() => dashboardMessage(learning, Date.now()));
   useEffect(() => { actions.touchActivity(); }, []);
   if (!profile) return null;
   const companion = getCompanion(profile.companion);
   const done = progress.completedLevels.length;
   const pct = (done / TOTAL_LEVELS) * 100;
-  const next = nextLevelId(progress.completedLevels);
+  const next = Array.from({ length: TOTAL_LEVELS }, (_, i) => i + 1).find((id) => !progress.completedLevels.includes(id)) ?? TOTAL_LEVELS;
   const goals = [
     ...(profile.goals ?? []).filter((g) => g !== "other").map(goalLabel),
     ...(profile.customGoal ? [profile.customGoal] : []),
@@ -64,7 +67,7 @@ function Dashboard() {
                   : `You've completed ${done} of ${TOTAL_LEVELS} levels. ${companion.name} is proud of you.`}
               </p>
               <div className="mt-6 flex flex-wrap gap-3">
-                <Link to="/levels/$levelId" params={{ levelId: String(next) }} className={btn("primary", "lg")}>
+                <Link to="/paths/$pathId/$levelId" params={{ pathId, levelId: String(next) }} className={btn("primary", "lg")}>
                   Continue Learning
                 </Link>
                 <Link to="/profile" className={btn("outline", "lg")}>
@@ -130,15 +133,6 @@ function Dashboard() {
         </section>
 
         <PathLearning />
-
-        {/* Levels */}
-        <section className="surface p-6 sm:p-8">
-          <div className="mb-8">
-            <h2 className="text-2xl font-medium">Your learning journey</h2>
-            <p className="text-sm text-muted-foreground">Pass a level with 8 of 10 to unlock the next.</p>
-          </div>
-          <LevelJourney completed={progress.completedLevels} interactive />
-        </section>
 
         <CategoryProgress />
         <StreakBadges />

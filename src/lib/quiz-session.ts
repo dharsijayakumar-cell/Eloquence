@@ -2,6 +2,7 @@ import { hasPassed, isScored, PASS_MARK, type BaseQuestion, type Quiz } from "./
 
 /** Serializable runner state; animation and media state deliberately stay transient. */
 export interface QuizSession {
+  attemptId?: string;
   queue: number[];
   i: number;
   picked: number | null;
@@ -39,7 +40,7 @@ export function shuffleQuizOrder(quiz: Quiz<BaseQuestion>, indexes: number[] = q
 }
 
 export function newQuizSession(quiz: Quiz<BaseQuestion>, shuffle = false): QuizSession {
-  return { queue: shuffle ? shuffleQuizOrder(quiz) : quiz.questions.map((_, i) => i), i: 0, picked: null, answers: {}, runCorrect: [], correct: [], firstAttempt: null, roundDone: false, done: false };
+  return { attemptId: crypto.randomUUID(), queue: shuffle ? shuffleQuizOrder(quiz) : quiz.questions.map((_, i) => i), i: 0, picked: null, answers: {}, runCorrect: [], correct: [], firstAttempt: null, roundDone: false, done: false };
 }
 
 export function selectQuizAnswer(session: QuizSession, quiz: Quiz<BaseQuestion>, picked: number, correctOverride?: boolean): QuizSession {

@@ -8,7 +8,7 @@ import { useAppState } from "@/lib/store";
 const ICONS = [Compass, BookOpen, GraduationCap, Sparkles];
 export function PathShowcase() {
   const { profile } = useAppState();
-  return <section className="border-y border-border bg-background py-16 sm:py-20">
+  return <section id="journey" className="border-y border-border bg-background py-16 sm:py-20">
     <div className="mx-auto max-w-6xl px-5">
       <div className="mx-auto max-w-3xl text-center">
         <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-coral">The next chapter of ELOQUENCE</p>

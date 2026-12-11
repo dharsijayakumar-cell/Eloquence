@@ -40,7 +40,8 @@ export function CategoryProgress({ compact = false }: { compact?: boolean }) {
 }
 
 export function StreakBadges() {
-  const { learning } = useAppState();
+  const { learning: legacyLearning, profile, paths } = useAppState();
+  const learning = isPathId(profile?.englishLevel) ? paths[profile.englishLevel]?.learning ?? EMPTY_LEARNING : legacyLearning;
   return (
     <section aria-label="Correct-answer streak badges" className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">

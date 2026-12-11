@@ -3,7 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { Award, Check, Flame, RotateCcw, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { CompanionEncouragement } from "@/components/CompanionEncouragement";
-import { COMPANION_MESSAGES, EMPTY_LEARNING } from "@/lib/learning";
+import { CATEGORIES, COMPANION_MESSAGES, EMPTY_LEARNING } from "@/lib/learning";
 import { ListeningPlayer, SpeakingRecorder } from "@/components/QuizMedia";
 import { CorrectAnswerCelebration } from "@/components/CorrectAnswerCelebration";
 import { btn, Button, ProgressBar } from "@/components/ui-kit";
@@ -86,6 +86,18 @@ export function QuizRunner({ quiz, level, alreadyCompleted, pathId, practiceQues
     setHeard(false); setNewBadge(null); setFeedback({}); setValidationError(null);
   };
 
+  const assessmentSummary = pathId === "elementary" && (done || roundDone) ? (
+    <div className="mt-5 border-y border-border py-4 text-left" aria-label="Assessment performance">
+      <p className="text-center text-sm font-semibold">Correct answers: {correctSet.size} · Incorrect answers: {total - correctSet.size} · {done ? "Pass" : "Retry required"}</p>
+      <dl className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {CATEGORIES.map((category) => {
+          const indexes = quiz.questions.flatMap((question, index) => question.category === category ? [index] : []);
+          return <div key={category}><dt className="text-sm text-muted-foreground">{category}</dt><dd className="mt-1 font-semibold">{indexes.filter((index) => correctSet.has(index)).length} / {indexes.length}</dd></div>;
+        })}
+      </dl>
+    </div>
+  ) : null;
+
   if (done && practice) {
     return <div className="surface rise-in p-8 text-center">
       <Check className="mx-auto h-8 w-8 text-sky" />
@@ -111,9 +123,10 @@ export function QuizRunner({ quiz, level, alreadyCompleted, pathId, practiceQues
         )}
         <p className="mt-3 text-muted-foreground">
           {passed
-            ? `Brilliant! You earned ${correctSet.size * XP_PER_CORRECT} XP and the “${quiz.badge}” badge.`
+            ? alreadyCompleted ? "Passed again. Your best score is saved; XP and badges are awarded only once." : `Brilliant! You earned ${correctSet.size * XP_PER_CORRECT} XP and the “${quiz.badge}” badge.`
             : `You need ${passMark} correct answers to pass. You can do it — try again.`}
         </p>
+        {assessmentSummary}
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Button variant="outline" onClick={restart}><RotateCcw className="h-4 w-4" /> Retry level</Button>
           {passed && next ? (
@@ -139,6 +152,7 @@ export function QuizRunner({ quiz, level, alreadyCompleted, pathId, practiceQues
           You need {passMark} correct answers to pass. {missed} {missed === 1 ? "question" : "questions"} to go — you can do it.
         </p>
         <CompanionEncouragement popup key="retry" message={COMPANION_MESSAGES.incorrect} />
+        {assessmentSummary}
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Button onClick={retryMissed}><RotateCcw className="h-4 w-4" /> Retry missed questions</Button>
           <Link to="/dashboard" className={btn("outline")}>Back to dashboard</Link>
@@ -239,12 +253,12 @@ export function QuizRunner({ quiz, level, alreadyCompleted, pathId, practiceQues
       {pending && <p role="status" className="mt-4 text-sm text-muted-foreground">Checking your answer…</p>}
       {validationError && <p role="alert" className="mt-4 text-sm text-destructive">{validationError}</p>}
       {picked !== null && (!quiz.secure || currentFeedback) && (
-        pathId === "intermediate" ? (
-          <div data-testid="intermediate-feedback" role="status" className={cn("rise-in mt-5 rounded-2xl border p-4 sm:p-5", lastWasCorrect ? "border-sky bg-sky-soft" : "border-coral bg-coral-soft")}>
+        (pathId === "intermediate" || pathId === "elementary") ? (
+          <div data-testid={`${pathId}-feedback`} role="status" className={cn("rise-in mt-5 rounded-2xl border p-4 sm:p-5", lastWasCorrect ? (pathId === "elementary" ? "border-success bg-success-soft" : "border-sky bg-sky-soft") : "border-coral bg-coral-soft")}>
             <div className="flex items-start gap-3">
               {lastWasCorrect ? <Check className="mt-0.5 h-5 w-5 shrink-0 text-sky" /> : <X className="mt-0.5 h-5 w-5 shrink-0 text-coral" />}
               <div className="min-w-0 flex-1">
-                <p className="font-semibold">{lastWasCorrect ? "Correct" : "Incorrect"}</p>
+                <p className={cn("font-semibold", pathId === "elementary" && lastWasCorrect && "text-success")}>{lastWasCorrect ? "Correct" : "Incorrect"}</p>
                 {correctIndex !== undefined && <p className="mt-2 text-sm">Correct answer: <strong>{q.options[correctIndex]}</strong></p>}
                 <p className="mt-2 text-sm leading-6 text-muted-foreground">{explanation}</p>
               </div>
@@ -253,7 +267,7 @@ export function QuizRunner({ quiz, level, alreadyCompleted, pathId, practiceQues
           </div>
         ) : (
           <div className="rise-in mt-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-muted p-4">
-            <p className="text-sm">{!isScored(q) ? <><strong>Response submitted for review.</strong> This answer isn't scored automatically.</> : <>{!lastWasCorrect && correctIndex !== undefined && <><strong>Not quite.</strong> The correct answer is <strong>“{q.options[correctIndex]}”</strong>. </>}</>} {explanation}{q.script && pathId !== "elementary" && <span className="mt-2 block text-muted-foreground">Transcript: “{q.script}”</span>}</p>
+            <p className="text-sm">{!isScored(q) ? <><strong>Response submitted for review.</strong> This answer isn't scored automatically.</> : <>{!lastWasCorrect && correctIndex !== undefined && <><strong>Not quite.</strong> The correct answer is <strong>“{q.options[correctIndex]}”</strong>. </>}</>} {explanation}{q.script && <span className="mt-2 block text-muted-foreground">Transcript: “{q.script}”</span>}</p>
             <Button onClick={advance}>{i + 1 < queue.length ? "Next question" : "See results"}</Button>
           </div>
         )

@@ -60,7 +60,11 @@ describe("four proficiency certificate rules", () => {
       expect(completed.certificate?.id).toMatch(/^ELQ-2026-[A-Z0-9]{6}$/);
       expect(completed.xp).toBe(1050);
       expect(completed.badges).toHaveLength(15);
-      expect(checkpointPath(completed, quiz, finished(quiz, 10), completionTime + 100000)).toEqual(completed);
+      const replay = checkpointPath(completed, quiz, finished(quiz, 10), completionTime + 100000);
+      expect(replay.xp).toBe(completed.xp);
+      expect(replay.badges).toEqual(completed.badges);
+      expect(replay.certificate).toEqual(completed.certificate);
+      expect(replay.scores[15]?.score).toBe(10);
     });
   }
   it("requires all 15 distinct valid levels and qualifying scores, not badge counts", () => {

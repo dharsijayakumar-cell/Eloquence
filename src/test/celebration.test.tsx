@@ -1,5 +1,6 @@
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { LEVELS } from "@/lib/levels";
 import { QUIZZES } from "@/lib/quizzes";
 
 vi.mock("@tanstack/react-router", () => ({
@@ -13,18 +14,20 @@ vi.mock("@/lib/store", () => ({
   actions: { completeLevel: vi.fn(), recordQuizAnswer: vi.fn(), saveQuizSession: vi.fn() },
 }));
 
-import { Route } from "@/routes/levels.$levelId";
+import { QuizRunner } from "@/components/QuizRunner";
 import { CorrectAnswerCelebration } from "@/components/CorrectAnswerCelebration";
 import { CompanionEncouragement } from "@/components/CompanionEncouragement";
 import { actions } from "@/lib/store";
 
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks(); vi.clearAllMocks(); });
 
-function quizPage() {
-  const Component = Route.options.component;
-  if (!Component) throw new Error("Quiz page is missing");
-  return render(<Component />);
+function QuizPage() {
+  const quiz = QUIZZES[1];
+  const level = LEVELS[0];
+  if (!quiz || !level) throw new Error("Missing quiz fixture");
+  return <QuizRunner quiz={quiz} level={level} alreadyCompleted={false} />;
 }
+function quizPage() { return render(<QuizPage />); }
 
 describe("correct-answer celebration", () => {
   it("automatically dismisses companion messages after a few seconds", () => {
@@ -49,9 +52,7 @@ describe("correct-answer celebration", () => {
     expect(burst).not.toBeNull();
     fireEvent.click(answer);
     expect(page.container.querySelector("[data-quiz-celebration]")).toBe(burst);
-    const Component = Route.options.component;
-    if (!Component) throw new Error("Quiz page is missing");
-    page.rerender(<Component />);
+    page.rerender(<QuizPage />);
     expect(page.container.querySelector("[data-quiz-celebration]")).toBe(burst);
     expect(actions.recordQuizAnswer).toHaveBeenCalledTimes(1);
     expect(actions.recordQuizAnswer).toHaveBeenCalledWith(1, 1, true, expect.objectContaining({ i: 0, picked: question.answer }));

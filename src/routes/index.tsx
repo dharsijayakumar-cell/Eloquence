@@ -1,9 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Award, BookOpen, MessageCircle, Sparkles } from "lucide-react";
+import { BookOpen, MessageCircle, Sparkles } from "lucide-react";
 import { AppHeader } from "@/components/AppHeader";
 import { btn } from "@/components/ui-kit";
 import { COMPANIONS } from "@/lib/companions";
-import { LevelJourney } from "@/components/LevelJourney";
 import { toneClasses } from "@/lib/levels";
 import { useAppState } from "@/lib/store";
 import { PathShowcase } from "@/components/PathShowcase";
@@ -29,9 +28,10 @@ const PILLARS = [
 ];
 
 function Welcome() {
-  const { profile, progress } = useAppState();
+  const { profile } = useAppState();
   const start = profile ? "/dashboard" : "/onboarding";
-  const owl = COMPANIONS[0]!;
+  const owl = COMPANIONS.find((companion) => companion.id === "owl");
+  if (!owl) return null;
   const rest = COMPANIONS.slice(1);
 
   return (
@@ -42,7 +42,7 @@ function Welcome() {
           <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-16 md:grid-cols-[1.05fr_1fr] md:py-24">
             <div className="rise-in">
               <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-border bg-card/70 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-primary">
-                15 levels · one journey
+                Four paths · 15 levels each
               </p>
               <h1 className="text-4xl font-medium leading-[1.08] sm:text-5xl lg:text-6xl">
                 Your journey to <em className="text-primary">confident</em> English starts here.
@@ -96,29 +96,6 @@ function Welcome() {
           </div>
         </section>
 
-        <section id="journey" className="bg-cream py-20">
-          <div className="mx-auto max-w-6xl px-5">
-            <div className="max-w-2xl">
-              <h2 className="text-3xl font-medium sm:text-4xl">The 15-level journey</h2>
-              <p className="mt-4 text-lg text-muted-foreground">
-                Each level builds on the last — from first words to fluent, nuanced expression. Finish a level to unlock the next and earn XP and badges along the way.
-              </p>
-            </div>
-            <div className="mt-12">
-              <LevelJourney completed={profile ? progress.completedLevels : []} interactive={!!profile} />
-            </div>
-
-            <div className="mt-12 flex flex-col items-start gap-6 rounded-3xl bg-gradient-primary p-8 text-primary-foreground shadow-lift sm:flex-row sm:items-center sm:p-10">
-              <Award className="h-12 w-12 shrink-0" />
-              <p className="flex-1 font-display text-xl leading-snug sm:text-2xl">
-                Complete all 15 levels of ELOQUENCE to unlock your personalised e-certificate of completion.
-              </p>
-              <Link to={start} className={btn("outline", "lg", "shrink-0")}>
-                {profile ? "Continue Learning" : "Start Learning"}
-              </Link>
-            </div>
-          </div>
-        </section>
       </main>
       <footer className="border-t border-border py-8 text-center text-sm text-muted-foreground">
         ELOQUENCE · Learn English with confidence

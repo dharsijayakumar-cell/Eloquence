@@ -25,6 +25,7 @@ export interface PathProgress {
   sessions: Record<number, QuizSession>;
   mistakes: Mistake[];
   learning: LearningProgress;
+  attempts?: Record<number, { id: string; score: number; firstAttempt: number; passed: boolean; completedAt: string }[]>;
   certificate?: PathCertificate;
 }
 export interface PathAnswerOutcome {
@@ -39,8 +40,21 @@ export function checkpointPath(progress: PathProgress, quiz: Quiz<BaseQuestion>,
   const sessions = { ...progress.sessions };
   if (session.done) delete sessions[quiz.levelId];
   else sessions[quiz.levelId] = session;
-  if (!session.done || session.correct.length < PATH_PASS_MARK || progress.completedLevels.includes(quiz.levelId)) return { ...progress, sessions };
-  const completed: PathProgress = { ...progress, sessions, completedLevels: [...progress.completedLevels, quiz.levelId].sort((a, b) => a - b), xp: progress.xp + session.correct.length * XP_PER_CORRECT, badges: [...progress.badges, quiz.badge], scores: { ...progress.scores, [quiz.levelId]: { firstAttempt: session.firstAttempt ?? session.correct.length, score: session.correct.length } } };
+  if (!session.done && !session.roundDone) return { ...progress, sessions };
+  const score = session.correct.length;
+  const passed = session.done && score >= PATH_PASS_MARK;
+  const oldScore = progress.scores[quiz.levelId];
+  const oldAttempts = progress.attempts?.[quiz.levelId] ?? [];
+  const id = session.attemptId ?? `legacy-${quiz.levelId}-${session.firstAttempt ?? score}`;
+  const oldAttempt = oldAttempts.find((attempt) => attempt.id === id);
+  const attempt = { id, score: Math.max(oldAttempt?.score ?? 0, score), firstAttempt: oldAttempt?.firstAttempt ?? session.firstAttempt ?? score, passed: passed || oldAttempt?.passed === true, completedAt: oldAttempt?.completedAt ?? new Date(now).toISOString() };
+  const attempts = { ...progress.attempts, [quiz.levelId]: [...oldAttempts.filter((item) => item.id !== id), attempt] };
+  const scores = { ...progress.scores, [quiz.levelId]: { firstAttempt: oldScore?.firstAttempt ?? session.firstAttempt ?? score, score: Math.max(oldScore?.score ?? 0, score) } };
+  const reward = passed && !progress.completedLevels.includes(quiz.levelId);
+  const completed: PathProgress = { ...progress, sessions, attempts, scores,
+    completedLevels: reward ? [...progress.completedLevels, quiz.levelId].sort((a, b) => a - b) : progress.completedLevels,
+    xp: progress.xp + (reward ? score * XP_PER_CORRECT : 0),
+    badges: reward && !progress.badges.includes(quiz.badge) ? [...progress.badges, quiz.badge] : progress.badges };
   if (isPathComplete(completed) && !completed.certificate) {
     completed.certificate = { id: newCertificateId(new Date(now)), completedAt: new Date(now).toISOString() };
   }

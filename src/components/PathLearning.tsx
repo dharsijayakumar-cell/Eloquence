@@ -2,9 +2,9 @@ import { Link } from "@tanstack/react-router";
 import { BookOpen, Check, Lock, Medal } from "lucide-react";
 import { PATHS, PATH_LEVELS, getPathQuiz, isPathLevelUnlocked } from "@/lib/paths";
 import { emptyPathProgress } from "@/lib/path-progress";
-import { useAppState } from "@/lib/store";
+import { actions, useAppState } from "@/lib/store";
 import { toneClasses } from "@/lib/levels";
-import { btn, ProgressBar } from "./ui-kit";
+import { Button, btn, ProgressBar } from "./ui-kit";
 import { PathCompletion } from "./PathCompletion";
 
 export function PathLearning() {
@@ -14,8 +14,12 @@ export function PathLearning() {
   const progress = paths[path.id] ?? emptyPathProgress();
   const tone = toneClasses[path.tone];
   return <section aria-label="Your proficiency path" className="border-y border-border py-8">
+    <h2 className="mb-5 text-2xl font-medium">Your learning progress</h2>
+    <div className="mb-6 flex flex-wrap gap-2" role="group" aria-label="Proficiency paths">
+      {PATHS.map((option) => <Button key={option.id} variant={option.id === path.id ? "soft" : "outline"} size="sm" aria-pressed={option.id === path.id} onClick={() => { if (profile) actions.saveProfile({ ...profile, englishLevel: option.id }); }}>{option.label}</Button>)}
+    </div>
     <div className="flex flex-wrap items-start justify-between gap-4">
-      <div><p className={`text-sm font-semibold ${tone.text}`}>{path.label} path</p><h2 className="mt-1 text-3xl font-medium">{path.tagline}</h2><p className="mt-2 text-sm text-muted-foreground">15 levels · 10 questions per level · Pass with 7/10</p></div>
+      <div><p className={`text-sm font-semibold ${tone.text}`}>{path.label} path</p><h3 className="mt-1 text-3xl font-medium">{path.tagline}</h3><p className="mt-2 text-sm text-muted-foreground">15 levels · 10 questions per level · Pass with 7/10</p></div>
       <Link to="/profile" className={btn('outline', 'sm')}>Change proficiency</Link>
     </div>
     <div className="mt-6 grid gap-4 sm:grid-cols-3">
@@ -34,7 +38,7 @@ export function PathLearning() {
         return <li key={level.id}><Link to="/paths/$pathId/$levelId" params={{ pathId: path.id, levelId: String(level.id) }} className={`block h-full rounded-lg border border-border p-4 transition hover:shadow-soft ${complete ? tone.soft : 'bg-card'}`} aria-label={`${path.label} Level ${level.id}: ${level.title}`}>
           <div className="flex items-center justify-between gap-2"><span className={`text-xs font-semibold ${tone.text}`}>LEVEL {String(level.id).padStart(2, '0')}</span>{complete ? <Check className={`h-4 w-4 ${tone.text}`} /> : unlocked && ready ? <BookOpen className={`h-4 w-4 ${tone.text}`} /> : <Lock className="h-4 w-4 text-muted-foreground" />}</div>
           <h3 className="mt-2 text-lg font-medium">{level.title}</h3>
-          <p className="mt-2 text-xs text-muted-foreground">{complete ? `Passed · ${score?.score ?? 7}/10` : !ready ? 'Questions coming soon' : unlocked ? 'Ready to begin' : `Pass Level ${level.id - 1} to unlock`}</p>
+          <p className="mt-2 text-xs text-muted-foreground">{complete ? `Passed · Best ${score?.score ?? 7}/10` : !ready ? 'Questions coming soon' : unlocked ? (score ? `Best ${score.score}/10 · Try again` : 'Ready to begin') : `Pass Level ${level.id - 1} to unlock`}</p>
         </Link></li>;
       })}
     </ol>

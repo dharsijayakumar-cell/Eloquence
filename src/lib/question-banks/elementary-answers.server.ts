@@ -1,3 +1,5 @@
+import { ELEMENTARY_EXPLANATIONS } from "./elementary-explanations.server";
+import { ELEMENTARY_BANK } from "./elementary";
 /** Server-only Elementary answer keys; never import this into learner-facing modules. */
 const ANSWERS: Record<number, { answer: number; explain: string }[]> = {
   "1": [
@@ -635,5 +637,8 @@ const ANSWERS: Record<number, { answer: number; explain: string }[]> = {
 export function validateElementarySelection(levelId: number, questionNumber: number, selected: number) {
   const row = ANSWERS[levelId]?.[questionNumber - 1];
   if (!row) throw new Error("Unknown Elementary question");
-  return { correct: selected === row.answer, correctIndex: row.answer, explanation: row.explain };
+  const question = ELEMENTARY_BANK[levelId]?.questions[questionNumber - 1];
+  const explanation = ELEMENTARY_EXPLANATIONS[levelId]?.[questionNumber - 1];
+  if (!question || !explanation || !Number.isInteger(selected) || selected < 0 || selected > 3) throw new Error("Invalid Elementary selection");
+  return { correct: selected === row.answer, correctIndex: row.answer, explanation: selected === row.answer ? explanation : `“${question.options[selected]}” does not fit the rule or detail in this question. ${explanation}` };
 }

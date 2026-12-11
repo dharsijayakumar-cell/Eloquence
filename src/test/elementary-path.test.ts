@@ -38,7 +38,7 @@ describe("Elementary question bank", () => {
     expect(questions.filter((question) => question.kind === "listening" && question.category === "Listening" && question.script)).toHaveLength(30);
   });
 
-  it("keeps every answer key and unprovided explanation out of learner-facing data", () => {
+  it("keeps every answer key and explanation out of learner-facing data", () => {
     for (const quiz of Object.values(ELEMENTARY_BANK)) for (const question of quiz.questions) {
       expect(question).not.toHaveProperty("answer");
       expect(question).not.toHaveProperty("explain");
@@ -52,7 +52,8 @@ describe("Elementary question bank", () => {
         const result = validateElementarySelection(level, question, expected);
         expect(result.correct).toBe(true);
         expect(result.correctIndex).toBe(expected);
-        expect(result.explanation).toBe("");
+        expect(result.explanation.length).toBeGreaterThan(30);
+        expect(validateElementarySelection(level, question, (expected + 1) % 4).explanation).toContain("does not fit");
         expect(validateElementarySelection(level, question, (expected + 1) % 4).correct).toBe(false);
       }
     }

@@ -42,6 +42,18 @@ const KEY = "eloquence:v1";
 const EMPTY_PROGRESS: Progress = { completedLevels: [], xp: 0, badges: [] };
 const DEFAULT_STATE: AppState = { profile: null, theme: "warm-light", progress: EMPTY_PROGRESS, learning: EMPTY_LEARNING, quizSessions: {}, paths: {} };
 
+export const emptyAppState = (): AppState => ({ profile: null, theme: "warm-light", progress: { completedLevels: [], xp: 0, badges: [] }, learning: { ...EMPTY_LEARNING, answers: {}, categories: {}, streakBadges: [] }, quizSessions: {}, paths: {} });
+let persistProgress: ((state: AppState) => void) | null = null;
+export function setProgressPersistence(save: ((state: AppState) => void) | null) { persistProgress = save; }
+export function getCurrentState(): AppState { load(); return state; }
+export function replaceAppState(next: AppState) {
+  loaded = true;
+  state = { ...emptyAppState(), ...next };
+  if (typeof window !== "undefined") window.localStorage.setItem(KEY, JSON.stringify(state));
+  applyTheme(state.theme);
+  listeners.forEach((listener) => listener());
+}
+
 let state: AppState = DEFAULT_STATE;
 let loaded = false;
 const listeners = new Set<() => void>();
@@ -82,6 +94,7 @@ function setState(patch: Partial<AppState>) {
     /* storage unavailable */
   }
   applyTheme(state.theme);
+  persistProgress?.(state);
   listeners.forEach((l) => l());
 }
 

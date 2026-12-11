@@ -54,3 +54,9 @@
 - [x] Shuffle each new Intermediate attempt without adjacent category blocks and preserve resumed order
 - [x] Show post-answer feedback without revealing listening transcripts
 - [x] Verify all levels, 7/10 passing, resume, mobile/desktop and both themes
+
+## Requested platform corrections
+- [ ] Correct active-path dashboard totals and remove all old journey entry points
+- [ ] Add secure Elementary explanations and assessment category summaries
+- [ ] Save signed-in learner progress in Cloud, preserve local records, and verify account isolation
+- [ ] Verify pass/fail, rewards, resume, explanations and all four path access
