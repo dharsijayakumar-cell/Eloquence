@@ -39,7 +39,7 @@ export function Logo() {
       <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-primary font-display text-lg italic text-primary-foreground shadow-soft">
         E
       </span>
-      <span className="font-display text-xl font-semibold tracking-[0.18em]">ELOQUENCE</span>
+      <span className="font-display text-sm font-semibold tracking-[0.12em] sm:text-xl sm:tracking-[0.18em]">ELOQUENCE</span>
     </Link>
   );
 }

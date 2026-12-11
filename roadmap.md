@@ -56,7 +56,8 @@
 - [x] Verify all levels, 7/10 passing, resume, mobile/desktop and both themes
 
 ## Requested platform corrections
-- [ ] Correct active-path dashboard totals and remove all old journey entry points
-- [ ] Add secure Elementary explanations and assessment category summaries
-- [ ] Save signed-in learner progress in Cloud, preserve local records, and verify account isolation
-- [ ] Verify pass/fail, rewards, resume, explanations and all four path access
+- [x] Correct active-path dashboard totals and remove all old journey entry points
+- [x] Add secure Elementary explanations and assessment category summaries
+- [x] Implement signed-in Cloud saving, preserved local records, and account-isolation regression tests
+- [ ] Verify live sign-out/sign-in database persistence (test-account creation declined; needs a signed-in learner)
+- [x] Verify pass/fail, rewards, resume, explanations and all four path access

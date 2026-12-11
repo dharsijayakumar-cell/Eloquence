@@ -53,7 +53,8 @@ export function CloudLearning({ children }: { children: ReactNode }) {
       pending.current = null;
       reload.current = () => loadAccount(id);
       if (!id) {
-        if (previous) replaceAppState(emptyAppState());
+        if (previous || localStorage.getItem("eloquence:active-account")) replaceAppState(emptyAppState());
+        localStorage.removeItem("eloquence:active-account");
         initialized.current = true; setStatus("local"); setReady(true); return;
       }
       if (!localStorage.getItem("eloquence:guest-owner")) {
@@ -72,6 +73,7 @@ export function CloudLearning({ children }: { children: ReactNode }) {
         if (!chosen && canImportGuest(owner, id)) {
           chosen = JSON.parse(localStorage.getItem("eloquence:legacy-backup") ?? "null") as AppState | null;
         }
+        localStorage.setItem("eloquence:active-account", id);
         replaceAppState(chosen ?? emptyAppState());
         const save = (state: AppState) => {
           if (active.current !== id) return;

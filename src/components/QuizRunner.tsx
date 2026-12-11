@@ -31,6 +31,7 @@ function hasLocalAnswer(question: BaseQuestion): question is Question {
 export function QuizRunner({ quiz, level, alreadyCompleted, pathId, practiceQuestion }: { quiz: Quiz<BaseQuestion>; level: Level; alreadyCompleted: boolean; pathId?: PathId; practiceQuestion?: number | undefined }) {
   // Quizzes with an explicit passMark score cumulatively: retries contain only
   // missed questions, and the first-attempt score is preserved separately.
+  const [completedBeforeAttempt] = useState(alreadyCompleted);
   const practiceIndex = practiceQuestion !== undefined && Number.isInteger(practiceQuestion) && practiceQuestion >= 1 && practiceQuestion <= quiz.questions.length ? practiceQuestion - 1 : undefined;
   const practice = practiceIndex !== undefined;
   const cumulativeMode = quiz.passMark != null;
@@ -123,7 +124,7 @@ export function QuizRunner({ quiz, level, alreadyCompleted, pathId, practiceQues
         )}
         <p className="mt-3 text-muted-foreground">
           {passed
-            ? alreadyCompleted ? "Passed again. Your best score is saved; XP and badges are awarded only once." : `Brilliant! You earned ${correctSet.size * XP_PER_CORRECT} XP and the “${quiz.badge}” badge.`
+            ? completedBeforeAttempt ? "Passed again. Your best score is saved; XP and badges are awarded only once." : `Brilliant! You earned ${correctSet.size * XP_PER_CORRECT} XP and the “${quiz.badge}” badge.`
             : `You need ${passMark} correct answers to pass. You can do it — try again.`}
         </p>
         {assessmentSummary}
@@ -237,13 +238,13 @@ export function QuizRunner({ quiz, level, alreadyCompleted, pathId, practiceQues
               className={cn(
                 "flex items-center justify-between rounded-2xl border p-4 text-left font-medium transition",
                 state === "idle" && "border-border bg-card hover:-translate-y-0.5 hover:shadow-soft",
-                state === "right" && "border-transparent bg-sky-soft text-foreground ring-2 ring-sky",
+                state === "right" && (pathId === "elementary" ? "border-transparent bg-success-soft text-foreground ring-2 ring-success" : "border-transparent bg-sky-soft text-foreground ring-2 ring-sky"),
                 state === "wrong" && "quiz-wrong-option",
                 state === "dim" && "border-border opacity-50",
               )}
             >
               {o}
-              {state === "right" && <Check className="h-5 w-5 text-sky" />}
+              {state === "right" && <Check className={cn("h-5 w-5", pathId === "elementary" ? "text-success" : "text-sky")} />}
               {state === "wrong" && <X className="h-5 w-5 text-destructive" />}
             </button>
           );
@@ -256,7 +257,7 @@ export function QuizRunner({ quiz, level, alreadyCompleted, pathId, practiceQues
         (pathId === "intermediate" || pathId === "elementary") ? (
           <div data-testid={`${pathId}-feedback`} role="status" className={cn("rise-in mt-5 rounded-2xl border p-4 sm:p-5", lastWasCorrect ? (pathId === "elementary" ? "border-success bg-success-soft" : "border-sky bg-sky-soft") : "border-coral bg-coral-soft")}>
             <div className="flex items-start gap-3">
-              {lastWasCorrect ? <Check className="mt-0.5 h-5 w-5 shrink-0 text-sky" /> : <X className="mt-0.5 h-5 w-5 shrink-0 text-coral" />}
+              {lastWasCorrect ? <Check className={cn("mt-0.5 h-5 w-5 shrink-0", pathId === "elementary" ? "text-success" : "text-sky")} /> : <X className="mt-0.5 h-5 w-5 shrink-0 text-coral" />}
               <div className="min-w-0 flex-1">
                 <p className={cn("font-semibold", pathId === "elementary" && lastWasCorrect && "text-success")}>{lastWasCorrect ? "Correct" : "Incorrect"}</p>
                 {correctIndex !== undefined && <p className="mt-2 text-sm">Correct answer: <strong>{q.options[correctIndex]}</strong></p>}

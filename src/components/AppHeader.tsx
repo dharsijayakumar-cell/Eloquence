@@ -42,16 +42,16 @@ export function AppHeader() {
             <span role="status" className="hidden text-xs text-muted-foreground sm:inline">{cloud.status === "saving" ? "Saving…" : cloud.status === "error" ? "Not saved to account" : "Saved to account"}</span>
             {cloud.status === "error" && <Button variant="ghost" size="sm" aria-label="Retry saving progress" onClick={() => void cloud.retry().catch(() => {})}><RefreshCw className="h-4 w-4" /></Button>}
             <Button variant="ghost" size="sm" aria-label="Sign out" title="Sign out" onClick={() => void signOut()}><LogOut className="h-4 w-4" /></Button>
-          </> : <Link to="/auth" className={btn("ghost", "sm")}>Sign in</Link>}
+          </> : <Link to="/auth" className={btn("ghost", "sm", "whitespace-nowrap px-2 sm:px-4")}>Sign in</Link>}
           <ThemeToggle />
           {profile && (
             <Link
               to="/profile"
-              className="flex items-center gap-2 rounded-full border border-border bg-card py-1 pl-1 pr-3 text-sm font-medium transition hover:bg-muted"
+              className="flex shrink-0 items-center gap-2 rounded-full border border-border bg-card p-1 text-sm font-medium transition hover:bg-muted sm:pr-3"
               aria-label="Profile and settings"
             >
               <img src={getCompanion(profile.companion).image} alt="" className="h-8 w-8 rounded-full bg-primary-soft object-contain" />
-              <span className="max-w-12 truncate sm:max-w-24">{profile.name}</span>
+              <span className="hidden max-w-24 truncate sm:inline">{profile.name}</span>
             </Link>
           )}
         </nav>
