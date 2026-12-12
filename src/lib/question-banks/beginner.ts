@@ -462,12 +462,12 @@ export const BEGINNER_BANK: Record<number, Quiz<PublicQuestion>> = {
         "category": "Grammar"
       },
       {
-        "prompt": "What does recommend mean?",
+        "prompt": "What does purchase mean?",
         "options": [
-          "To suggest something as a good choice",
-          "To refuse to answer",
-          "To forget an appointment",
-          "To pay for something"
+          "To buy something",
+          "To return something",
+          "To borrow something",
+          "To repair something"
         ],
         "category": "Vocabulary"
       },

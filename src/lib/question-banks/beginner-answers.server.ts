@@ -176,7 +176,7 @@ const ANSWERS: Record<number, { answer: number; explain: string }[]> = {
     },
     {
       "answer": 0,
-      "explain": "Recommend means to suggest something suitable or useful."
+      "explain": "Purchase means to buy goods or services by paying money."
     },
     {
       "answer": 1,
