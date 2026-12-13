@@ -1,6 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { QUIZZES, type Quiz } from "@/lib/quizzes";
-import { advanceQuizSession, newQuizSession, resumeQuizSession, retryQuizSession, selectQuizAnswer, type QuizSession } from "@/lib/quiz-session";
+import {
+  advanceQuizSession,
+  newQuizSession,
+  resumeQuizSession,
+  retryQuizSession,
+  selectQuizAnswer,
+  type QuizSession,
+} from "@/lib/quiz-session";
 import type { AppState } from "@/lib/store";
 
 function quizFor(id: number): Quiz {
@@ -17,9 +24,16 @@ function answer(session: QuizSession, quiz: Quiz, correct = true): QuizSession {
   const index = session.queue[session.i];
   const question = index === undefined ? undefined : quiz.questions[index];
   if (!question) throw new Error("Missing question");
-  return selectQuizAnswer(session, quiz, correct ? question.answer : (question.answer + 1) % question.options.length);
+  return selectQuizAnswer(
+    session,
+    quiz,
+    correct ? question.answer : (question.answer + 1) % question.options.length,
+  );
 }
-beforeEach(() => { window.localStorage.clear(); vi.resetModules(); });
+beforeEach(() => {
+  window.localStorage.clear();
+  vi.resetModules();
+});
 
 describe("quiz checkpoints", () => {
   it("resumes Level 2 at Question 5 with all four submitted answers after reloading storage", async () => {
@@ -98,12 +112,25 @@ describe("quiz checkpoints", () => {
     actions.completeLevel(2, 100, quiz.badge);
     expect(saved().quizSessions[2]).toBeUndefined();
     expect(saved().quizSessions[1]?.i).toBe(0);
-    expect(saved().progress).toMatchObject({ completedLevels: [2], xp: 100, badges: ["Grammar Voyager"] });
+    expect(saved().progress).toMatchObject({
+      completedLevels: [2],
+      xp: 100,
+      badges: ["Grammar Voyager"],
+    });
     expect(resumeQuizSession(quiz, session).i).toBe(0);
   });
 
   it("adds checkpoints without changing existing profile, theme, XP, badges or certificate", async () => {
-    const existing = { profile: { name: "Learner", companion: "owl", createdAt: "2026-01-01" }, theme: "night-shade", progress: { completedLevels: [1], xp: 100, badges: ["Wordwood Explorer"], certificateId: "existing-id" } };
+    const existing = {
+      profile: { name: "Learner", companion: "owl", createdAt: "2026-01-01" },
+      theme: "night-shade",
+      progress: {
+        completedLevels: [1],
+        xp: 100,
+        badges: ["Wordwood Explorer"],
+        certificateId: "existing-id",
+      },
+    };
     window.localStorage.setItem("eloquence:v1", JSON.stringify(existing));
     const { actions } = await import("@/lib/store");
     actions.saveQuizSession(2, newQuizSession(quizFor(2)));

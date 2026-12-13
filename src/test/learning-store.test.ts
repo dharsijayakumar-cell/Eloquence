@@ -6,16 +6,36 @@ function saved() {
   return JSON.parse(raw) as import("@/lib/store").AppState;
 }
 
-beforeEach(() => { window.localStorage.clear(); vi.resetModules(); });
+beforeEach(() => {
+  window.localStorage.clear();
+  vi.resetModules();
+});
 
 describe("integrated learning persistence", () => {
   it("migrates existing profiles and progress without losing their rewards", async () => {
-    window.localStorage.setItem("eloquence:v1", JSON.stringify({ profile: { name: "Learner", companion: "fox", createdAt: "2026-01-01" }, theme: "night-shade", progress: { completedLevels: [1], xp: 80, badges: ["Wordwood Explorer"], certificateId: "existing-id" } }));
+    window.localStorage.setItem(
+      "eloquence:v1",
+      JSON.stringify({
+        profile: { name: "Learner", companion: "fox", createdAt: "2026-01-01" },
+        theme: "night-shade",
+        progress: {
+          completedLevels: [1],
+          xp: 80,
+          badges: ["Wordwood Explorer"],
+          certificateId: "existing-id",
+        },
+      }),
+    );
     const { actions } = await import("@/lib/store");
     actions.recordQuizAnswer(2, 1, true);
     expect(saved().profile?.companion).toBe("fox");
     expect(saved().theme).toBe("night-shade");
-    expect(saved().progress).toMatchObject({ completedLevels: [1], xp: 80, badges: ["Wordwood Explorer"], certificateId: "existing-id" });
+    expect(saved().progress).toMatchObject({
+      completedLevels: [1],
+      xp: 80,
+      badges: ["Wordwood Explorer"],
+      certificateId: "existing-id",
+    });
     expect(saved().learning.currentStreak).toBe(1);
   });
   it("persists streaks, highest streak, assignments and attempts across refreshes", async () => {
@@ -25,18 +45,28 @@ describe("integrated learning persistence", () => {
     vi.resetModules();
     const reloaded = await import("@/lib/store");
     reloaded.actions.touchActivity();
-    expect(saved().learning).toMatchObject({ currentStreak: 3, highestStreak: 3, streakBadges: [3], categories: { "1:1": "Vocabulary" }, answers: { "1:1": { attempted: 1, correct: 1, incorrect: 0 } } });
+    expect(saved().learning).toMatchObject({
+      currentStreak: 3,
+      highestStreak: 3,
+      streakBadges: [3],
+      categories: { "1:1": "Vocabulary" },
+      answers: { "1:1": { attempted: 1, correct: 1, incorrect: 0 } },
+    });
     reloaded.actions.recordQuizAnswer(2, 1, true);
     expect(saved().learning.currentStreak).toBe(4);
   });
   it("keeps all five streak badges separate from level badges, XP and completion", async () => {
     const { actions } = await import("@/lib/store");
-    for (let index = 0; index < 20; index++) actions.recordQuizAnswer(1, index % 10 + 1, true);
+    for (let index = 0; index < 20; index++) actions.recordQuizAnswer(1, (index % 10) + 1, true);
     expect(saved().learning.streakBadges).toEqual([3, 5, 10, 15, 20]);
     expect(saved().progress).toEqual({ completedLevels: [], xp: 0, badges: [] });
     actions.completeLevel(1, 100, "Wordwood Explorer");
     actions.completeLevel(1, 100, "Wordwood Explorer");
-    expect(saved().progress).toMatchObject({ completedLevels: [1], xp: 100, badges: ["Wordwood Explorer"] });
+    expect(saved().progress).toMatchObject({
+      completedLevels: [1],
+      xp: 100,
+      badges: ["Wordwood Explorer"],
+    });
     expect(saved().learning.currentStreak).toBe(20);
     expect(saved().progress.certificateId).toBeUndefined();
   });

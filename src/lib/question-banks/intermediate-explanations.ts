@@ -10,7 +10,7 @@ export const INTERMEDIATE_EXPLANATIONS: Record<number, string[]> = {
     "The passage states or implies that it can produce better results through shared ideas.. This directly supports option B. The other choices either contradict the passage or introduce details that it does not provide.",
     "The passage states or implies that it may cause someone to overlook mistakes.. This directly supports option C. The other choices either contradict the passage or introduce details that it does not provide.",
     "The recording says that maintenance work. This is the information needed to answer the question, so option C is correct. Listen for the stated detail rather than choosing an option that is not mentioned.",
-    "The recording says that by using the return box. This is the information needed to answer the question, so option B is correct. Listen for the stated detail rather than choosing an option that is not mentioned."
+    "The recording says that by using the return box. This is the information needed to answer the question, so option B is correct. Listen for the stated detail rather than choosing an option that is not mentioned.",
   ],
   "2": [
     "“had left” expresses the relevant past-time relationship. The sentence refers to an earlier event or an unreal past situation, so this form is needed to keep the sequence of events clear.",
@@ -22,7 +22,7 @@ export const INTERMEDIATE_EXPLANATIONS: Record<number, string[]> = {
     "The passage states or implies that switching between tasks can reduce productivity.. This directly supports option B. The other choices either contradict the passage or introduce details that it does not provide.",
     "The passage states or implies that work requiring careful thinking. This directly supports option A. The other choices either contradict the passage or introduce details that it does not provide.",
     "The recording says that weather conditions. This is the information needed to answer the question, so option C is correct. Listen for the stated detail rather than choosing an option that is not mentioned.",
-    "The recording says that check their tickets for the new platform. This is the information needed to answer the question, so option B is correct. Listen for the stated detail rather than choosing an option that is not mentioned."
+    "The recording says that check their tickets for the new platform. This is the information needed to answer the question, so option B is correct. Listen for the stated detail rather than choosing an option that is not mentioned.",
   ],
   "3": [
     "After “wish”, a past or past-perfect form expresses an unreal situation or regret. The correct form here is “had paid”, which completes the sentence accurately.",
@@ -34,7 +34,7 @@ export const INTERMEDIATE_EXPLANATIONS: Record<number, string[]> = {
     "The passage states or implies that they were unfamiliar with the system.. This directly supports option B. The other choices either contradict the passage or introduce details that it does not provide.",
     "The passage states or implies that providing demonstrations and clearer signs. This directly supports option C. The other choices either contradict the passage or introduce details that it does not provide.",
     "The recording says that the instructor was unavailable.. This is the information needed to answer the question, so option C is correct. Listen for the stated detail rather than choosing an option that is not mentioned.",
-    "The recording says that arrive earlier.. This is the information needed to answer the question, so option C is correct. Listen for the stated detail rather than choosing an option that is not mentioned."
+    "The recording says that arrive earlier.. This is the information needed to answer the question, so option C is correct. Listen for the stated detail rather than choosing an option that is not mentioned.",
   ],
   "4": [
     "A negative or restrictive expression at the beginning requires subject–auxiliary inversion. The correct form here is “had we started”, which completes the sentence accurately.",
@@ -46,7 +46,7 @@ export const INTERMEDIATE_EXPLANATIONS: Record<number, string[]> = {
     "The passage states or implies that increased industrial production. This directly supports option D. The other choices either contradict the passage or introduce details that it does not provide.",
     "The passage states or implies that careful planning and community involvement. This directly supports option A. The other choices either contradict the passage or introduce details that it does not provide.",
     "The recording says that friday. This is the information needed to answer the question, so option C is correct. Listen for the stated detail rather than choosing an option that is not mentioned.",
-    "The recording says that monday. This is the information needed to answer the question, so option A is correct. Listen for the stated detail rather than choosing an option that is not mentioned."
+    "The recording says that monday. This is the information needed to answer the question, so option A is correct. Listen for the stated detail rather than choosing an option that is not mentioned.",
   ],
   "5": [
     "“did she complete” is the form that fits the sentence’s grammatical structure and intended meaning. The other choices do not fit the required construction or time relationship.",
@@ -58,7 +58,7 @@ export const INTERMEDIATE_EXPLANATIONS: Record<number, string[]> = {
     "The passage states or implies that difficulty maintaining communication. This directly supports option B. The other choices either contradict the passage or introduce details that it does not provide.",
     "The passage states or implies that to support a healthy work-life balance. This directly supports option C. The other choices either contradict the passage or introduce details that it does not provide.",
     "The recording says that temporary exhibition hall. This is the information needed to answer the question, so option C is correct. Listen for the stated detail rather than choosing an option that is not mentioned.",
-    "The recording says that temporary exhibition hall. This is the information needed to answer the question, so option D is correct. Listen for the stated detail rather than choosing an option that is not mentioned."
+    "The recording says that temporary exhibition hall. This is the information needed to answer the question, so option D is correct. Listen for the stated detail rather than choosing an option that is not mentioned.",
   ],
   "6": [
     "“would have” expresses the relevant past-time relationship. The sentence refers to an earlier event or an unreal past situation, so this form is needed to keep the sequence of events clear.",
@@ -70,7 +70,7 @@ export const INTERMEDIATE_EXPLANATIONS: Record<number, string[]> = {
     "The passage states or implies that poor planning can create further congestion.. This directly supports option C. The other choices either contradict the passage or introduce details that it does not provide.",
     "The passage states or implies that reliable services. This directly supports option B. The other choices either contradict the passage or introduce details that it does not provide.",
     "The recording says that twelve percent. This is the information needed to answer the question, so option C is correct. Listen for the stated detail rather than choosing an option that is not mentioned.",
-    "The recording says that review unnecessary expenses. This is the information needed to answer the question, so option B is correct. Listen for the stated detail rather than choosing an option that is not mentioned."
+    "The recording says that review unnecessary expenses. This is the information needed to answer the question, so option B is correct. Listen for the stated detail rather than choosing an option that is not mentioned.",
   ],
   "7": [
     "A negative or restrictive expression at the beginning requires subject–auxiliary inversion. The correct form here is “had the speaker finished”, which completes the sentence accurately.",
@@ -82,7 +82,7 @@ export const INTERMEDIATE_EXPLANATIONS: Record<number, string[]> = {
     "The passage states or implies that they may fail to understand broader context.. This directly supports option C. The other choices either contradict the passage or introduce details that it does not provide.",
     "The passage states or implies that some decisions require ethical consideration and judgement.. This directly supports option B. The other choices either contradict the passage or introduce details that it does not provide.",
     "The recording says that recycling and water conservation. This is the information needed to answer the question, so option B is correct. Listen for the stated detail rather than choosing an option that is not mentioned.",
-    "The recording says that it will be moved to next month.. This is the information needed to answer the question, so option B is correct. Listen for the stated detail rather than choosing an option that is not mentioned."
+    "The recording says that it will be moved to next month.. This is the information needed to answer the question, so option B is correct. Listen for the stated detail rather than choosing an option that is not mentioned.",
   ],
   "8": [
     "After expressions of suggestion, necessity or demand, formal English uses the base verb in the that-clause. The correct form here is “complete”, which completes the sentence accurately.",
@@ -94,7 +94,7 @@ export const INTERMEDIATE_EXPLANATIONS: Record<number, string[]> = {
     "The passage states or implies that peak-hour traffic decreased.. This directly supports option B. The other choices either contradict the passage or introduce details that it does not provide.",
     "The passage states or implies that the charge affected people with limited public transport access.. This directly supports option B. The other choices either contradict the passage or introduce details that it does not provide.",
     "The recording says that academic performance and volunteer experience. This is the information needed to answer the question, so option B is correct. Listen for the stated detail rather than choosing an option that is not mentioned.",
-    "The recording says that attend an online interview.. This is the information needed to answer the question, so option B is correct. Listen for the stated detail rather than choosing an option that is not mentioned."
+    "The recording says that attend an online interview.. This is the information needed to answer the question, so option B is correct. Listen for the stated detail rather than choosing an option that is not mentioned.",
   ],
   "9": [
     "A relative pronoun connects the extra clause to the noun it describes. “which” is the appropriate pronoun for the role and meaning required here.",
@@ -106,7 +106,7 @@ export const INTERMEDIATE_EXPLANATIONS: Record<number, string[]> = {
     "The passage states or implies that to balance economic, environmental and social interests.. This directly supports option C. The other choices either contradict the passage or introduce details that it does not provide.",
     "The passage states or implies that overcrowding and environmental damage. This directly supports option B. The other choices either contradict the passage or introduce details that it does not provide.",
     "The recording says that it includes author discussions and writing sessions.. This is the information needed to answer the question, so option B is correct. Listen for the stated detail rather than choosing an option that is not mentioned.",
-    "The recording says that students with valid college identification. This is the information needed to answer the question, so option C is correct. Listen for the stated detail rather than choosing an option that is not mentioned."
+    "The recording says that students with valid college identification. This is the information needed to answer the question, so option C is correct. Listen for the stated detail rather than choosing an option that is not mentioned.",
   ],
   "10": [
     "“would occur” is the form that fits the sentence’s grammatical structure and intended meaning. The other choices do not fit the required construction or time relationship.",
@@ -118,7 +118,7 @@ export const INTERMEDIATE_EXPLANATIONS: Record<number, string[]> = {
     "The passage states or implies that attendance did not necessarily reflect active participation.. This directly supports option B. The other choices either contradict the passage or introduce details that it does not provide.",
     "The passage states or implies that it wants to evaluate participation using broader measures.. This directly supports option B. The other choices either contradict the passage or introduce details that it does not provide.",
     "The recording says that delivery times. This is the information needed to answer the question, so option C is correct. Listen for the stated detail rather than choosing an option that is not mentioned.",
-    "The recording says that work with more delivery partners. This is the information needed to answer the question, so option C is correct. Listen for the stated detail rather than choosing an option that is not mentioned."
+    "The recording says that work with more delivery partners. This is the information needed to answer the question, so option C is correct. Listen for the stated detail rather than choosing an option that is not mentioned.",
   ],
   "11": [
     "A negative or restrictive expression at the beginning requires subject–auxiliary inversion. The correct form here is “did they realise”, which completes the sentence accurately.",
@@ -130,7 +130,7 @@ export const INTERMEDIATE_EXPLANATIONS: Record<number, string[]> = {
     "The passage states or implies that flexibility must be supported by proper organisational practices.. This directly supports option C. The other choices either contradict the passage or introduce details that it does not provide.",
     "The passage states or implies that they may struggle to maintain consistent performance.. This directly supports option A. The other choices either contradict the passage or introduce details that it does not provide.",
     "The recording says that two. This is the information needed to answer the question, so option B is correct. Listen for the stated detail rather than choosing an option that is not mentioned.",
-    "The recording says that the 26th. This is the information needed to answer the question, so option C is correct. Listen for the stated detail rather than choosing an option that is not mentioned."
+    "The recording says that the 26th. This is the information needed to answer the question, so option C is correct. Listen for the stated detail rather than choosing an option that is not mentioned.",
   ],
   "12": [
     "“would not have completed” is the form that fits the sentence’s grammatical structure and intended meaning. The other choices do not fit the required construction or time relationship.",
@@ -142,7 +142,7 @@ export const INTERMEDIATE_EXPLANATIONS: Record<number, string[]> = {
     "The passage states or implies that restoration must balance modern requirements with original features.. This directly supports option B. The other choices either contradict the passage or introduce details that it does not provide.",
     "The passage states or implies that preservation requires balancing practical needs with cultural value.. This directly supports option B. The other choices either contradict the passage or introduce details that it does not provide.",
     "The recording says that late afternoon. This is the information needed to answer the question, so option C is correct. Listen for the stated detail rather than choosing an option that is not mentioned.",
-    "The recording says that strong winds. This is the information needed to answer the question, so option B is correct. Listen for the stated detail rather than choosing an option that is not mentioned."
+    "The recording says that strong winds. This is the information needed to answer the question, so option B is correct. Listen for the stated detail rather than choosing an option that is not mentioned.",
   ],
   "13": [
     "A negative or restrictive expression at the beginning requires subject–auxiliary inversion. The correct form here is “have I been given”, which completes the sentence accurately.",
@@ -154,7 +154,7 @@ export const INTERMEDIATE_EXPLANATIONS: Record<number, string[]> = {
     "The passage states or implies that they are often built upon earlier research.. This directly supports option B. The other choices either contradict the passage or introduce details that it does not provide.",
     "The passage states or implies that they may provide useful information.. This directly supports option B. The other choices either contradict the passage or introduce details that it does not provide.",
     "The recording says that the entrance. This is the information needed to answer the question, so option C is correct. Listen for the stated detail rather than choosing an option that is not mentioned.",
-    "The recording says that to improve lighting and ventilation. This is the information needed to answer the question, so option B is correct. Listen for the stated detail rather than choosing an option that is not mentioned."
+    "The recording says that to improve lighting and ventilation. This is the information needed to answer the question, so option B is correct. Listen for the stated detail rather than choosing an option that is not mentioned.",
   ],
   "14": [
     "“would like” is the form that fits the sentence’s grammatical structure and intended meaning. The other choices do not fit the required construction or time relationship.",
@@ -166,7 +166,7 @@ export const INTERMEDIATE_EXPLANATIONS: Record<number, string[]> = {
     "The passage states or implies that between accessing information and understanding it. This directly supports option B. The other choices either contradict the passage or introduce details that it does not provide.",
     "The passage states or implies that inaccurate conclusions. This directly supports option C. The other choices either contradict the passage or introduce details that it does not provide.",
     "The recording says that it required specialised storage.. This is the information needed to answer the question, so option B is correct. Listen for the stated detail rather than choosing an option that is not mentioned.",
-    "The recording says that overall savings were less than expected.. This is the information needed to answer the question, so option C is correct. Listen for the stated detail rather than choosing an option that is not mentioned."
+    "The recording says that overall savings were less than expected.. This is the information needed to answer the question, so option C is correct. Listen for the stated detail rather than choosing an option that is not mentioned.",
   ],
   "15": [
     "“could have been reduced” expresses the relevant past-time relationship. The sentence refers to an earlier event or an unreal past situation, so this form is needed to keep the sequence of events clear.",
@@ -178,6 +178,6 @@ export const INTERMEDIATE_EXPLANATIONS: Record<number, string[]> = {
     "The passage states or implies that technological advancement should be evaluated through its wider social impact.. This directly supports option B. The other choices either contradict the passage or introduce details that it does not provide.",
     "The passage states or implies that its benefits may remain limited.. This directly supports option B. The other choices either contradict the passage or introduce details that it does not provide.",
     "The recording says that the filter required more frequent replacement than expected.. This is the information needed to answer the question, so option B is correct. Listen for the stated detail rather than choosing an option that is not mentioned.",
-    "The recording says that it is expected to be more durable and economical in the long term.. This is the information needed to answer the question, so option C is correct. Listen for the stated detail rather than choosing an option that is not mentioned."
-  ]
+    "The recording says that it is expected to be more durable and economical in the long term.. This is the information needed to answer the question, so option C is correct. Listen for the stated detail rather than choosing an option that is not mentioned.",
+  ],
 };

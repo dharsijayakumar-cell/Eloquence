@@ -10,7 +10,7 @@ export const ELEMENTARY_EXPLANATIONS: Record<number, string[]> = {
     "Meena's reusable bottle and cloth bags show how small everyday habits can reduce plastic use.",
     "“Neither” means not one of the two, so it takes the singular verb “is”.",
     "The announcement asks passengers to wait on Platform Three while the train is delayed.",
-    "A “reliable” person can be trusted to do what they promise."
+    "A “reliable” person can be trusted to do what they promise.",
   ],
   "2": [
     "“Hesitant” means unsure or not ready to act immediately.",
@@ -22,7 +22,7 @@ export const ELEMENTARY_EXPLANATIONS: Record<number, string[]> = {
     "Use “ask someone to do something”: the teacher asked us “to submit” our assignments.",
     "Learners could replay recorded lessons whenever they needed to study them again.",
     "The meeting starts later because two representatives are travelling from another branch.",
-    "To “maintain” something is to keep it working or in good condition."
+    "To “maintain” something is to keep it working or in good condition.",
   ],
   "3": [
     "The bicycle-sharing programme was introduced to make short journeys easier and reduce traffic congestion.",
@@ -34,7 +34,7 @@ export const ELEMENTARY_EXPLANATIONS: Record<number, string[]> = {
     "Nila noticed wasted paper and suggested a solution, showing that she takes initiative.",
     "The express service will stop at Dindigul for just five minutes, so it is a short stop.",
     "Use the preposition “in” after “interested”: interested in learning languages.",
-    "“Efficient” means doing something well without wasting time or resources."
+    "“Efficient” means doing something well without wasting time or resources.",
   ],
   "4": [
     "The original sentence is past simple. Its passive form is “was + prepared”, with the report as the subject.",
@@ -46,7 +46,7 @@ export const ELEMENTARY_EXPLANATIONS: Record<number, string[]> = {
     "Residents supported the route because they no longer needed to take multiple buses.",
     "Use past perfect, “had started”, for an action completed before another past event.",
     "The speaker will discuss three case studies and send the other two by email.",
-    "“Accurate” means correct and precise."
+    "“Accurate” means correct and precise.",
   ],
   "5": [
     "“Significant” means important or meaningful.",
@@ -58,7 +58,7 @@ export const ELEMENTARY_EXPLANATIONS: Record<number, string[]> = {
     "“Must” expresses a requirement: wearing a helmet is necessary.",
     "Including different age groups gave the researcher a wider range of perspectives.",
     "Employees may choose a starting time between eight and ten, but must still complete their hours.",
-    "A “perspective” is a particular way of seeing or understanding something."
+    "A “perspective” is a particular way of seeing or understanding something.",
   ],
   "6": [
     "Use “had left” in an unreal past condition, followed by “would have caught”.",
@@ -70,7 +70,7 @@ export const ELEMENTARY_EXPLANATIONS: Record<number, string[]> = {
     "Projects show practical application, while written tests assess theoretical understanding; both remain useful.",
     "The customer liked the product's quality but complained that delivery was slow.",
     "Use “because of” before a noun phrase such as “the speaker's unexpected illness”.",
-    "A “priority” is something given greater importance or attention."
+    "A “priority” is something given greater importance or attention.",
   ],
   "7": [
     "“Subtle” describes something that is not immediately noticeable or obvious.",
@@ -82,7 +82,7 @@ export const ELEMENTARY_EXPLANATIONS: Record<number, string[]> = {
     "The library kept in-person events because readers valued discussions and community interaction.",
     "The speaker recommends better planning, not fewer creative ideas.",
     "The main subject is singular, “The proposal”. “Along with” does not make it plural, so use “was”.",
-    "“Conventional” means following commonly accepted or traditional practices."
+    "“Conventional” means following commonly accepted or traditional practices.",
   ],
   "8": [
     "“Had I known” is an inverted past condition. Its result uses “would have informed”.",
@@ -94,7 +94,7 @@ export const ELEMENTARY_EXPLANATIONS: Record<number, string[]> = {
     "The sensors provided information that helped officials plan water distribution; they did not create water.",
     "The speaker changed her recommendation after reviewing the latest figures.",
     "At the beginning of a sentence, “Not only” causes inversion: “did she prepare”. Use the base verb after “did”.",
-    "To “implement” a plan is to put it into action."
+    "To “implement” a plan is to put it into action.",
   ],
   "9": [
     "Both teaching methods improved learning, but the group with practical activities showed greater engagement.",
@@ -106,7 +106,7 @@ export const ELEMENTARY_EXPLANATIONS: Record<number, string[]> = {
     "For a wish about a present situation, use past simple: “I wish I had more time”.",
     "The lecturer advises checking a source before sharing information; being fast does not make it accurate.",
     "In this formal sentence, “data” is treated as plural. “Were analysed” is the correct past passive form.",
-    "An “obstacle” is a barrier or difficulty that makes progress harder."
+    "An “obstacle” is a barrier or difficulty that makes progress harder.",
   ],
   "10": [
     "“Feasible” means practical and possible to achieve.",
@@ -118,7 +118,7 @@ export const ELEMENTARY_EXPLANATIONS: Record<number, string[]> = {
     "Staff feedback helped managers notice practical problems before introducing changes.",
     "The main design is complete, but testing and user feedback are still needed before release.",
     "For an unreal past result in the passive voice, use “could have been + past participle”: “avoided”.",
-    "A “compromise” is an agreement in which people accept some differences to reach a solution."
+    "A “compromise” is an agreement in which people accept some differences to reach a solution.",
   ],
   "11": [
     "Use the pair “Scarcely ... when”: the electricity went off just after the presentation began.",
@@ -130,7 +130,7 @@ export const ELEMENTARY_EXPLANATIONS: Record<number, string[]> = {
     "The study found a connection, but did not prove that revision alone caused better performance.",
     "The interviewee moves from finding the policy inconvenient to accepting its possible long-term benefits.",
     "After “It is essential that”, the formal subjunctive uses the base verb “complete” for every subject.",
-    "To “distinguish” is to recognise or identify a difference."
+    "To “distinguish” is to recognise or identify a difference.",
   ],
   "12": [
     "“Preliminary” means happening before the main stage, not final or complete.",
@@ -142,7 +142,7 @@ export const ELEMENTARY_EXPLANATIONS: Record<number, string[]> = {
     "Estimated arrival times helped passengers plan journeys and reduced uncertainty, without removing delays.",
     "The lecturer says success depends on consistent implementation and regular evaluation.",
     "For an unreal past condition, use “if + had known” with “would have attended”.",
-    "To “justify” is to give reasons or evidence supporting a decision or claim."
+    "To “justify” is to give reasons or evidence supporting a decision or claim.",
   ],
   "13": [
     "Management added teamwork and collaboration so the programme could recognise more kinds of contribution.",
@@ -154,7 +154,7 @@ export const ELEMENTARY_EXPLANATIONS: Record<number, string[]> = {
     "The editor believes acknowledging and correcting errors can help maintain public trust.",
     "The second participant recommends a small trial to understand challenges before expanding.",
     "“The quality” is singular. “As well as their cost” does not change the main subject, so use “is”.",
-    "An “implication” is a possible effect or a meaning suggested by something."
+    "An “implication” is a possible effect or a meaning suggested by something.",
   ],
   "14": [
     "“Plausible” means reasonable or believable.",
@@ -166,7 +166,7 @@ export const ELEMENTARY_EXPLANATIONS: Record<number, string[]> = {
     "Extra practical exercises were added because some participants struggled to use the skills at work.",
     "The interviewee believes the policy could work if introduced carefully, showing cautious optimism.",
     "After “insisted that” expressing a demand, use the base subjunctive “be submitted”.",
-    "To “sustain” is to maintain or support something over time."
+    "To “sustain” is to maintain or support something over time.",
   ],
   "15": [
     "“Were the organisation to expand” is a formal conditional structure. Its result uses “would be required”.",
@@ -178,6 +178,6 @@ export const ELEMENTARY_EXPLANATIONS: Record<number, string[]> = {
     "Residents' feedback informs decisions alongside technical, financial and environmental factors.",
     "The panel agreed the proposal had potential; they disagreed about how quickly to introduce it.",
     "At the start of the sentence, “Little” causes inversion: “did they expect”. Use the base verb after “did”.",
-    "“Coherent” means logical, clear and well connected."
-  ]
+    "“Coherent” means logical, clear and well connected.",
+  ],
 };

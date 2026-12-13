@@ -8,7 +8,7 @@ import lion from "@/assets/companions/lion.png";
 import butterfly from "@/assets/companions/butterfly.png";
 
 export type CompanionId =
-  | "fox" | "owl" | "panda" | "cat" | "rabbit" | "penguin" | "lion" | "butterfly";
+  "fox" | "owl" | "panda" | "cat" | "rabbit" | "penguin" | "lion" | "butterfly";
 
 export interface Companion {
   id: CompanionId;

@@ -1,10 +1,22 @@
 import { useSyncExternalStore } from "react";
 import type { CompanionId } from "./companions";
-import { EMPTY_LEARNING, isCategory, recordAnswer, type Category, type LearningProgress } from "./learning";
+import {
+  EMPTY_LEARNING,
+  isCategory,
+  recordAnswer,
+  type Category,
+  type LearningProgress,
+} from "./learning";
 import { QUIZZES, isScored } from "./quizzes";
 import type { QuizSession } from "./quiz-session";
 import { getPathQuiz, isPathLevelUnlocked, type PathId } from "./paths";
-import { checkpointPath, emptyPathProgress, recordPathSelection, type PathAnswerOutcome, type PathProgress } from "./path-progress";
+import {
+  checkpointPath,
+  emptyPathProgress,
+  recordPathSelection,
+  type PathAnswerOutcome,
+  type PathProgress,
+} from "./path-progress";
 import { isPathComplete, nextProficiency } from "./path-certificates";
 
 export type ThemeName = "warm-light" | "night-shade";
@@ -40,12 +52,31 @@ export interface AppState {
 
 const KEY = "eloquence:v1";
 const EMPTY_PROGRESS: Progress = { completedLevels: [], xp: 0, badges: [] };
-const DEFAULT_STATE: AppState = { profile: null, theme: "warm-light", progress: EMPTY_PROGRESS, learning: EMPTY_LEARNING, quizSessions: {}, paths: {} };
+const DEFAULT_STATE: AppState = {
+  profile: null,
+  theme: "warm-light",
+  progress: EMPTY_PROGRESS,
+  learning: EMPTY_LEARNING,
+  quizSessions: {},
+  paths: {},
+};
 
-export const emptyAppState = (): AppState => ({ profile: null, theme: "warm-light", progress: { completedLevels: [], xp: 0, badges: [] }, learning: { ...EMPTY_LEARNING, answers: {}, categories: {}, streakBadges: [] }, quizSessions: {}, paths: {} });
+export const emptyAppState = (): AppState => ({
+  profile: null,
+  theme: "warm-light",
+  progress: { completedLevels: [], xp: 0, badges: [] },
+  learning: { ...EMPTY_LEARNING, answers: {}, categories: {}, streakBadges: [] },
+  quizSessions: {},
+  paths: {},
+});
 let persistProgress: ((state: AppState) => void) | null = null;
-export function setProgressPersistence(save: ((state: AppState) => void) | null) { persistProgress = save; }
-export function getCurrentState(): AppState { load(); return state; }
+export function setProgressPersistence(save: ((state: AppState) => void) | null) {
+  persistProgress = save;
+}
+export function getCurrentState(): AppState {
+  load();
+  return state;
+}
 export function replaceAppState(next: AppState) {
   loaded = true;
   state = { ...emptyAppState(), ...next };
@@ -137,20 +168,41 @@ export const actions = {
     return next;
   },
   resetAll() {
-    setState({ profile: null, progress: EMPTY_PROGRESS, learning: EMPTY_LEARNING, quizSessions: {}, paths: {} });
+    setState({
+      profile: null,
+      progress: EMPTY_PROGRESS,
+      learning: EMPTY_LEARNING,
+      quizSessions: {},
+      paths: {},
+    });
   },
   savePathSession(pathId: PathId, levelId: number, session: QuizSession) {
     load();
     const quiz = getPathQuiz(pathId, levelId);
     const progress = state.paths[pathId] ?? emptyPathProgress();
-    if (state.profile?.englishLevel !== pathId || !quiz || !isPathLevelUnlocked(levelId, progress.completedLevels)) return;
+    if (
+      state.profile?.englishLevel !== pathId ||
+      !quiz ||
+      !isPathLevelUnlocked(levelId, progress.completedLevels)
+    )
+      return;
     setState({ paths: { ...state.paths, [pathId]: checkpointPath(progress, quiz, session) } });
   },
-  recordPathAnswer(pathId: PathId, levelId: number, session: QuizSession, outcome?: PathAnswerOutcome) {
+  recordPathAnswer(
+    pathId: PathId,
+    levelId: number,
+    session: QuizSession,
+    outcome?: PathAnswerOutcome,
+  ) {
     load();
     const quiz = getPathQuiz(pathId, levelId);
     const progress = state.paths[pathId] ?? emptyPathProgress();
-    if (state.profile?.englishLevel !== pathId || !quiz || !isPathLevelUnlocked(levelId, progress.completedLevels)) return;
+    if (
+      state.profile?.englishLevel !== pathId ||
+      !quiz ||
+      !isPathLevelUnlocked(levelId, progress.completedLevels)
+    )
+      return;
     const result = recordPathSelection(progress, pathId, quiz, session, Date.now(), outcome);
     setState({ paths: { ...state.paths, [pathId]: result.progress } });
     return result.earned;
@@ -165,7 +217,8 @@ export const actions = {
   },
   assignCategory(levelId: number, number: number, category: Category | null) {
     load();
-    if (!QUIZZES[levelId]?.questions[number - 1] || (category !== null && !isCategory(category))) return;
+    if (!QUIZZES[levelId]?.questions[number - 1] || (category !== null && !isCategory(category)))
+      return;
     const categories = { ...state.learning.categories };
     const key = `${levelId}:${number}`;
     if (category === null) delete categories[key];
@@ -177,7 +230,10 @@ export const actions = {
     const question = QUIZZES[levelId]?.questions[number - 1];
     if (!question || !isScored(question)) return;
     const result = recordAnswer(state.learning, `${levelId}:${number}`, correct, Date.now());
-    setState({ learning: result.learning, ...(session ? { quizSessions: { ...state.quizSessions, [levelId]: session } } : {}) });
+    setState({
+      learning: result.learning,
+      ...(session ? { quizSessions: { ...state.quizSessions, [levelId]: session } } : {}),
+    });
     return result.earned;
   },
   touchActivity() {

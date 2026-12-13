@@ -4,6 +4,10 @@ import type { AppState } from "./store";
 export function canImportGuest(owner: string | null, userId: string): boolean {
   return owner === null || owner === userId;
 }
-export function chooseProgress(remote: AppState | null, cached: { state: AppState; updatedAt: number } | null, remoteUpdatedAt: number): AppState | null {
+export function chooseProgress(
+  remote: AppState | null,
+  cached: { state: AppState; updatedAt: number } | null,
+  remoteUpdatedAt: number,
+): AppState | null {
   return cached && cached.updatedAt > remoteUpdatedAt ? cached.state : remote;
 }

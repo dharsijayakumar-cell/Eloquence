@@ -27,23 +27,30 @@ export function CorrectAnswerCelebration() {
 
   return (
     <div className="quiz-celebration" aria-hidden="true" data-quiz-celebration="">
-      {!reduced && (["left", "right"] as const).map((side) => (
-        <div key={side} className={`quiz-confetti-edge quiz-confetti-edge-${side}`} data-confetti="">
-          {Array.from({ length: 26 }, (_, i) => (
-            <span
-              key={i}
-              className={`quiz-confetti-piece ${COLOURS[i % COLOURS.length]}`}
-              style={{
-                "--fan": 0.2 + (i % 9) * 0.09,
-                "--rise": `${-40 - (i % 6) * 22}px`,
-                "--fall": `${180 + (i % 7) * 50}px`,
-                "--spin": `${(i % 2 ? 1 : -1) * (240 + i * 40)}deg`,
-                animationDelay: `${(i % 5) * 30}ms`,
-              } as CSSProperties}
-            />
-          ))}
-        </div>
-      ))}
+      {!reduced &&
+        (["left", "right"] as const).map((side) => (
+          <div
+            key={side}
+            className={`quiz-confetti-edge quiz-confetti-edge-${side}`}
+            data-confetti=""
+          >
+            {Array.from({ length: 26 }, (_, i) => (
+              <span
+                key={i}
+                className={`quiz-confetti-piece ${COLOURS[i % COLOURS.length]}`}
+                style={
+                  {
+                    "--fan": 0.2 + (i % 9) * 0.09,
+                    "--rise": `${-40 - (i % 6) * 22}px`,
+                    "--fall": `${180 + (i % 7) * 50}px`,
+                    "--spin": `${(i % 2 ? 1 : -1) * (240 + i * 40)}deg`,
+                    animationDelay: `${(i % 5) * 30}ms`,
+                  } as CSSProperties
+                }
+              />
+            ))}
+          </div>
+        ))}
     </div>
   );
 }

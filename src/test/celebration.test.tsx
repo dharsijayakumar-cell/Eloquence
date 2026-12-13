@@ -4,13 +4,22 @@ import { LEVELS } from "@/lib/levels";
 import { QUIZZES } from "@/lib/quizzes";
 
 vi.mock("@tanstack/react-router", () => ({
-  createFileRoute: () => (options: { component: () => React.ReactNode }) => ({ options, useParams: () => ({ levelId: "1" }) }),
+  createFileRoute: () => (options: { component: () => React.ReactNode }) => ({
+    options,
+    useParams: () => ({ levelId: "1" }),
+  }),
   Link: ({ children }: { children: React.ReactNode }) => <a>{children}</a>,
 }));
 vi.mock("@/components/AppHeader", () => ({ AppHeader: () => null }));
-vi.mock("@/components/RequireProfile", () => ({ RequireProfile: ({ children }: { children: () => React.ReactNode }) => children() }));
+vi.mock("@/components/RequireProfile", () => ({
+  RequireProfile: ({ children }: { children: () => React.ReactNode }) => children(),
+}));
 vi.mock("@/lib/store", () => ({
-  useAppState: () => ({ profile: { companion: "owl" }, progress: { completedLevels: [] }, learning: { answers: {}, categories: {}, currentStreak: 0, highestStreak: 0, streakBadges: [] } }),
+  useAppState: () => ({
+    profile: { companion: "owl" },
+    progress: { completedLevels: [] },
+    learning: { answers: {}, categories: {}, currentStreak: 0, highestStreak: 0, streakBadges: [] },
+  }),
   actions: { completeLevel: vi.fn(), recordQuizAnswer: vi.fn(), saveQuizSession: vi.fn() },
 }));
 
@@ -19,7 +28,12 @@ import { CorrectAnswerCelebration } from "@/components/CorrectAnswerCelebration"
 import { CompanionEncouragement } from "@/components/CompanionEncouragement";
 import { actions } from "@/lib/store";
 
-afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks(); vi.clearAllMocks(); });
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+  vi.clearAllMocks();
+});
 
 function QuizPage() {
   const quiz = QUIZZES[1];
@@ -27,7 +41,9 @@ function QuizPage() {
   if (!quiz || !level) throw new Error("Missing quiz fixture");
   return <QuizRunner quiz={quiz} level={level} alreadyCompleted={false} />;
 }
-function quizPage() { return render(<QuizPage />); }
+function quizPage() {
+  return render(<QuizPage />);
+}
 
 describe("correct-answer celebration", () => {
   it("automatically dismisses companion messages after a few seconds", () => {
@@ -55,7 +71,12 @@ describe("correct-answer celebration", () => {
     page.rerender(<QuizPage />);
     expect(page.container.querySelector("[data-quiz-celebration]")).toBe(burst);
     expect(actions.recordQuizAnswer).toHaveBeenCalledTimes(1);
-    expect(actions.recordQuizAnswer).toHaveBeenCalledWith(1, 1, true, expect.objectContaining({ i: 0, picked: question.answer }));
+    expect(actions.recordQuizAnswer).toHaveBeenCalledWith(
+      1,
+      1,
+      true,
+      expect.objectContaining({ i: 0, picked: question.answer }),
+    );
   });
 
   it("does not celebrate mistakes, but celebrates a corrected answer on retry", () => {
@@ -89,7 +110,11 @@ describe("correct-answer celebration", () => {
   });
 
   it("omits confetti when reduced motion is requested", () => {
-    vi.spyOn(window, "matchMedia").mockReturnValue({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() } as unknown as MediaQueryList);
+    vi.spyOn(window, "matchMedia").mockReturnValue({
+      matches: true,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    } as unknown as MediaQueryList);
     const page = render(<CorrectAnswerCelebration />);
     expect(page.container.querySelector("[data-confetti]")).toBeNull();
     expect(page.queryByText(/AMAZING/)).toBeNull();
@@ -102,7 +127,9 @@ describe("correct-answer celebration", () => {
     const wrong = q.options[(q.answer + 1) % q.options.length];
     if (!wrong) throw new Error("Missing option");
     fireEvent.click(page.getByRole("button", { name: wrong }));
-    expect(page.getByRole("status")).toHaveTextContent("Don't worry! Every mistake helps you learn.");
+    expect(page.getByRole("status")).toHaveTextContent(
+      "Don't worry! Every mistake helps you learn.",
+    );
     expect(page.container.querySelector("[data-confetti]")).toBeNull();
   });
 });

@@ -14,7 +14,13 @@ vi.mock("@/lib/store", () => ({
   useAppState: () => ({
     paths: {
       intermediate: {
-        learning: { answers: {}, categories: {}, currentStreak: 0, highestStreak: 0, streakBadges: [] },
+        learning: {
+          answers: {},
+          categories: {},
+          currentStreak: 0,
+          highestStreak: 0,
+          streakBadges: [],
+        },
         sessions: { 1: savedSession },
       },
     },
@@ -34,8 +40,16 @@ afterEach(() => {
 });
 
 function renderAt(questionIndex: number) {
-  savedSession = { ...newQuizSession(quiz), queue: [questionIndex, ...quiz.questions.map((_, index) => index).filter((index) => index !== questionIndex)] };
-  return render(<QuizRunner quiz={quiz} level={level} alreadyCompleted={false} pathId="intermediate" />);
+  savedSession = {
+    ...newQuizSession(quiz),
+    queue: [
+      questionIndex,
+      ...quiz.questions.map((_, index) => index).filter((index) => index !== questionIndex),
+    ],
+  };
+  return render(
+    <QuizRunner quiz={quiz} level={level} alreadyCompleted={false} pathId="intermediate" />,
+  );
 }
 
 describe("Intermediate answer feedback", () => {

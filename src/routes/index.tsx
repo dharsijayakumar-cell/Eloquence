@@ -11,9 +11,17 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "ELOQUENCE — Your journey to confident English" },
-      { name: "description", content: "Build English fluency through 15 interactive levels of grammar, vocabulary, idioms and everyday English." },
+      {
+        name: "description",
+        content:
+          "Build English fluency through 15 interactive levels of grammar, vocabulary, idioms and everyday English.",
+      },
       { property: "og:title", content: "ELOQUENCE — Your journey to confident English" },
-      { property: "og:description", content: "Interactive challenges in grammar, vocabulary, idioms and everyday English across 15 levels." },
+      {
+        property: "og:description",
+        content:
+          "Interactive challenges in grammar, vocabulary, idioms and everyday English across 15 levels.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -22,9 +30,24 @@ export const Route = createFileRoute("/")({
 });
 
 const PILLARS = [
-  { Icon: BookOpen, title: "Grammar", text: "Structures that make you sound natural.", tone: "sky" as const },
-  { Icon: Sparkles, title: "Vocabulary", text: "Words chosen for real conversations.", tone: "coral" as const },
-  { Icon: MessageCircle, title: "Idioms & everyday English", text: "Expressions native speakers actually use.", tone: "lavender" as const },
+  {
+    Icon: BookOpen,
+    title: "Grammar",
+    text: "Structures that make you sound natural.",
+    tone: "sky" as const,
+  },
+  {
+    Icon: Sparkles,
+    title: "Vocabulary",
+    text: "Words chosen for real conversations.",
+    tone: "coral" as const,
+  },
+  {
+    Icon: MessageCircle,
+    title: "Idioms & everyday English",
+    text: "Expressions native speakers actually use.",
+    tone: "lavender" as const,
+  },
 ];
 
 function Welcome() {
@@ -48,19 +71,28 @@ function Welcome() {
                 Your journey to <em className="text-primary">confident</em> English starts here.
               </h1>
               <p className="mt-6 max-w-lg text-lg leading-relaxed text-muted-foreground">
-                Improve step by step through interactive challenges in grammar, vocabulary, idioms and everyday English — with a companion by your side.
+                Improve step by step through interactive challenges in grammar, vocabulary, idioms
+                and everyday English — with a companion by your side.
               </p>
               <div className="mt-9 flex flex-wrap items-center gap-4">
                 <Link to={start} className={btn("primary", "lg")}>
                   {profile ? "Continue Learning" : "Start Learning"}
                 </Link>
-                <a href="#journey" className={btn("ghost", "lg")}>See the journey</a>
+                <a href="#journey" className={btn("ghost", "lg")}>
+                  See the journey
+                </a>
               </div>
             </div>
 
             <div className="relative mx-auto aspect-square w-full max-w-md">
               <div className="absolute inset-6 rounded-full bg-card/60 shadow-lift" />
-              <img src={owl.image} alt="Quill the Owl, the ELOQUENCE mascot" width={816} height={816} className="float-slow absolute inset-[18%] h-[64%] w-[64%] object-contain drop-shadow-xl" />
+              <img
+                src={owl.image}
+                alt="Quill the Owl, the ELOQUENCE mascot"
+                width={816}
+                height={816}
+                className="float-slow absolute inset-[18%] h-[64%] w-[64%] object-contain drop-shadow-xl"
+              />
               {rest.map((c, i) => {
                 const angle = (i / rest.length) * Math.PI * 2 - Math.PI / 2;
                 const x = 50 + Math.cos(angle) * 46;
@@ -85,8 +117,13 @@ function Welcome() {
         <section className="mx-auto max-w-6xl px-5 py-20">
           <div className="grid gap-5 md:grid-cols-3">
             {PILLARS.map(({ Icon, title, text, tone }) => (
-              <div key={title} className="surface p-7 transition hover:-translate-y-1 hover:shadow-lift">
-                <span className={`mb-5 grid h-12 w-12 place-items-center rounded-2xl ${toneClasses[tone].soft} ${toneClasses[tone].text}`}>
+              <div
+                key={title}
+                className="surface p-7 transition hover:-translate-y-1 hover:shadow-lift"
+              >
+                <span
+                  className={`mb-5 grid h-12 w-12 place-items-center rounded-2xl ${toneClasses[tone].soft} ${toneClasses[tone].text}`}
+                >
                   <Icon className="h-5 w-5" />
                 </span>
                 <h3 className="text-xl font-semibold">{title}</h3>
@@ -95,7 +132,6 @@ function Welcome() {
             ))}
           </div>
         </section>
-
       </main>
       <footer className="border-t border-border py-8 text-center text-sm text-muted-foreground">
         ELOQUENCE · Learn English with confidence

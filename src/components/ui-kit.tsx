@@ -6,7 +6,8 @@ const base =
   "inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-50 disabled:pointer-events-none";
 
 const variants = {
-  primary: "bg-gradient-primary text-primary-foreground shadow-lift hover:-translate-y-0.5 hover:brightness-105",
+  primary:
+    "bg-gradient-primary text-primary-foreground shadow-lift hover:-translate-y-0.5 hover:brightness-105",
   soft: "bg-primary-soft text-foreground hover:bg-accent",
   outline: "border border-border bg-card text-foreground hover:bg-muted",
   ghost: "text-foreground hover:bg-muted",
@@ -39,7 +40,9 @@ export function Logo() {
       <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-primary font-display text-lg italic text-primary-foreground shadow-soft">
         E
       </span>
-      <span className="font-display text-sm font-semibold tracking-[0.12em] sm:text-xl sm:tracking-[0.18em]">ELOQUENCE</span>
+      <span className="font-display text-sm font-semibold tracking-[0.12em] sm:text-xl sm:tracking-[0.18em]">
+        ELOQUENCE
+      </span>
     </Link>
   );
 }
@@ -54,7 +57,10 @@ export function ProgressBar({ value, className }: { value: number; className?: s
       aria-valuemin={0}
       aria-valuemax={100}
     >
-      <div className="h-full rounded-full bg-gradient-primary transition-all duration-700" style={{ width: `${pct}%` }} />
+      <div
+        className="h-full rounded-full bg-gradient-primary transition-all duration-700"
+        style={{ width: `${pct}%` }}
+      />
     </div>
   );
 }

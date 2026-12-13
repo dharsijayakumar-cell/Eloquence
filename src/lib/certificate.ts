@@ -30,19 +30,32 @@ export async function buildCertificatePdf({ name, date, id, pathLabel }: Certifi
   doc.rect(0, 0, W, H, "F");
   // Navy outer frame + triple gold border
   doc.setFillColor(...navy);
-  doc.rect(0, 0, W, 6, "F"); doc.rect(0, H - 6, W, 6, "F");
-  doc.rect(0, 0, 6, H, "F"); doc.rect(W - 6, 0, 6, H, "F");
+  doc.rect(0, 0, W, 6, "F");
+  doc.rect(0, H - 6, W, 6, "F");
+  doc.rect(0, 0, 6, H, "F");
+  doc.rect(W - 6, 0, 6, H, "F");
   doc.setDrawColor(...gold);
-  doc.setLineWidth(1.4); doc.rect(10, 10, W - 20, H - 20);
-  doc.setLineWidth(0.3); doc.rect(13, 13, W - 26, H - 26);
-  doc.setDrawColor(...goldLight); doc.rect(15, 15, W - 30, H - 30);
+  doc.setLineWidth(1.4);
+  doc.rect(10, 10, W - 20, H - 20);
+  doc.setLineWidth(0.3);
+  doc.rect(13, 13, W - 26, H - 26);
+  doc.setDrawColor(...goldLight);
+  doc.rect(15, 15, W - 30, H - 30);
   // Corner ornaments
   doc.setFillColor(...gold);
-  for (const [x, y] of [[13, 13], [W - 13, 13], [13, H - 13], [W - 13, H - 13]] as const) {
+  for (const [x, y] of [
+    [13, 13],
+    [W - 13, 13],
+    [13, H - 13],
+    [W - 13, H - 13],
+  ] as const) {
     doc.circle(x, y, 2.2, "F");
-    doc.setDrawColor(...gold); doc.setLineWidth(0.4);
-    const dx = x < C ? 1 : -1; const dy = y < H / 2 ? 1 : -1;
-    doc.line(x, y, x + dx * 22, y); doc.line(x, y, x, y + dy * 22);
+    doc.setDrawColor(...gold);
+    doc.setLineWidth(0.4);
+    const dx = x < C ? 1 : -1;
+    const dy = y < H / 2 ? 1 : -1;
+    doc.line(x, y, x + dx * 22, y);
+    doc.line(x, y, x, y + dy * 22);
   }
 
   doc.setTextColor(...gold);
@@ -55,9 +68,12 @@ export async function buildCertificatePdf({ name, date, id, pathLabel }: Certifi
   doc.setFontSize(34);
   doc.text("CERTIFICATE OF COMPLETION", C, 52, { align: "center", charSpace: 1.2 });
 
-  doc.setDrawColor(...gold); doc.setLineWidth(0.5);
-  doc.line(C - 50, 60, C - 5, 60); doc.line(C + 5, 60, C + 50, 60);
-  doc.setFillColor(...gold); doc.circle(C, 60, 1.3, "F");
+  doc.setDrawColor(...gold);
+  doc.setLineWidth(0.5);
+  doc.line(C - 50, 60, C - 5, 60);
+  doc.line(C + 5, 60, C + 50, 60);
+  doc.setFillColor(...gold);
+  doc.circle(C, 60, 1.3, "F");
 
   doc.setTextColor(...soft);
   doc.setFont("times", "italic");
@@ -66,44 +82,71 @@ export async function buildCertificatePdf({ name, date, id, pathLabel }: Certifi
 
   doc.setTextColor(...navy);
   doc.setFont("times", "bolditalic");
-  doc.setFontSize(Math.min(38, 38 * 220 / Math.max(220, doc.getTextWidth(name))));
+  doc.setFontSize(Math.min(38, (38 * 220) / Math.max(220, doc.getTextWidth(name))));
   doc.text(name, C, 100, { align: "center" });
-  doc.setDrawColor(...gold); doc.setLineWidth(0.4);
+  doc.setDrawColor(...gold);
+  doc.setLineWidth(0.4);
   doc.line(C - 75, 106, C + 75, 106);
 
   doc.setTextColor(...soft);
   doc.setFont("helvetica", "normal");
   doc.setFontSize(12);
   if (pathLabel) {
-    doc.setFont("times", "bold"); doc.setFontSize(15);
+    doc.setFont("times", "bold");
+    doc.setFontSize(15);
     doc.text(`${pathLabel} English Learning Path`, C, 115, { align: "center" });
-    doc.setFont("helvetica", "normal"); doc.setFontSize(11);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(11);
   }
-  doc.text("For successfully completing all 15 levels of ELOQUENCE and demonstrating", C, pathLabel ? 124 : 120, { align: "center" });
-  doc.text("dedication to improving English language skills.", C, pathLabel ? 131 : 127, { align: "center" });
+  doc.text(
+    "For successfully completing all 15 levels of ELOQUENCE and demonstrating",
+    C,
+    pathLabel ? 124 : 120,
+    { align: "center" },
+  );
+  doc.text("dedication to improving English language skills.", C, pathLabel ? 131 : 127, {
+    align: "center",
+  });
 
   // Signature (left) and date (right)
   doc.setTextColor(...navy);
-  doc.setFont("times", "italic"); doc.setFontSize(20);
+  doc.setFont("times", "italic");
+  doc.setFontSize(20);
   doc.text("Eloquence", 70, 158, { align: "center" });
-  doc.setDrawColor(...navy); doc.setLineWidth(0.3);
-  doc.line(40, 162, 100, 162); doc.line(W - 100, 162, W - 40, 162);
-  doc.setFont("times", "normal"); doc.setFontSize(15);
+  doc.setDrawColor(...navy);
+  doc.setLineWidth(0.3);
+  doc.line(40, 162, 100, 162);
+  doc.line(W - 100, 162, W - 40, 162);
+  doc.setFont("times", "normal");
+  doc.setFontSize(15);
   doc.text(date, W - 70, 158, { align: "center" });
-  doc.setFont("helvetica", "bold"); doc.setFontSize(9); doc.setTextColor(...soft);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(9);
+  doc.setTextColor(...soft);
   doc.text("ELOQUENCE LEARNING TEAM", 70, 168, { align: "center" });
   doc.text("DATE OF ISSUE", W - 70, 168, { align: "center" });
 
   // Centre seal + brand
-  doc.setFillColor(...gold); doc.circle(C, 160, 11, "F");
-  doc.setDrawColor(...ivory); doc.setLineWidth(0.5); doc.circle(C, 160, 9, "S");
-  doc.setTextColor(...ivory); doc.setFont("times", "bold"); doc.setFontSize(16);
+  doc.setFillColor(...gold);
+  doc.circle(C, 160, 11, "F");
+  doc.setDrawColor(...ivory);
+  doc.setLineWidth(0.5);
+  doc.circle(C, 160, 9, "S");
+  doc.setTextColor(...ivory);
+  doc.setFont("times", "bold");
+  doc.setFontSize(16);
   doc.text("E", C, 165.5, { align: "center" });
-  doc.setTextColor(...navy); doc.setFont("times", "bold"); doc.setFontSize(14);
+  doc.setTextColor(...navy);
+  doc.setFont("times", "bold");
+  doc.setFontSize(14);
   doc.text("ELOQUENCE", C, 179, { align: "center", charSpace: 1 });
-  doc.setTextColor(...gold); doc.setFont("times", "italic"); doc.setFontSize(10.5);
+  doc.setTextColor(...gold);
+  doc.setFont("times", "italic");
+  doc.setFontSize(10.5);
   doc.text("Empowering Voices, One Word at a Time.", C, 185, { align: "center" });
-  doc.setTextColor(...soft); doc.setFont("helvetica", "normal"); doc.setFontSize(8);
+  doc.setTextColor(...soft);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(8);
   doc.text(`Certificate ID: ${id}`, C, 192, { align: "center" });
   return doc;
 }

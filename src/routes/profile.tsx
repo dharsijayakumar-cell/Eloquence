@@ -35,26 +35,44 @@ function ProfilePage() {
     <div className="min-h-screen">
       <AppHeader />
       <main className="mx-auto max-w-4xl px-5 py-10">
-        <Link to="/dashboard" className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground">
+        <Link
+          to="/dashboard"
+          className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground"
+        >
           <ArrowLeft className="h-4 w-4" /> Back to dashboard
         </Link>
         <h1 className="text-3xl font-medium sm:text-4xl">Profile & settings</h1>
-        <p className="mt-1 text-muted-foreground">Update your details, switch companions or change the theme.</p>
+        <p className="mt-1 text-muted-foreground">
+          Update your details, switch companions or change the theme.
+        </p>
 
         <div className="surface mt-8 p-6 sm:p-10">
           <ProfileForm
-            initial={{ name: profile.name, email: profile.email ?? "", companion: profile.companion, theme }}
+            initial={{
+              name: profile.name,
+              email: profile.email ?? "",
+              companion: profile.companion,
+              theme,
+            }}
             submitLabel="Save changes"
             onThemePreview={(t) => actions.setTheme(t)}
             onSubmit={(v) => {
               actions.setTheme(v.theme);
-              actions.saveProfile({ ...profile, name: v.name, email: v.email || undefined, companion: v.companion });
+              actions.saveProfile({
+                ...profile,
+                name: v.name,
+                email: v.email || undefined,
+                companion: v.companion,
+              });
               setSaved(true);
               setTimeout(() => setSaved(false), 2500);
             }}
           />
           {saved && (
-            <p role="status" className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-primary">
+            <p
+              role="status"
+              className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-primary"
+            >
               <Check className="h-4 w-4" /> Changes saved
             </p>
           )}
@@ -64,7 +82,9 @@ function ProfilePage() {
 
         <div className="surface mt-6 p-6 sm:p-8">
           <h2 className="text-xl font-medium">Start over</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Remove your profile and progress from this device.</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Remove your profile and progress from this device.
+          </p>
           <div className="mt-4 flex flex-wrap gap-3">
             {confirmReset ? (
               <>
@@ -78,10 +98,14 @@ function ProfilePage() {
                 >
                   Yes, erase everything
                 </Button>
-                <Button variant="ghost" onClick={() => setConfirmReset(false)}>Cancel</Button>
+                <Button variant="ghost" onClick={() => setConfirmReset(false)}>
+                  Cancel
+                </Button>
               </>
             ) : (
-              <Button variant="outline" onClick={() => setConfirmReset(true)}>Reset profile</Button>
+              <Button variant="outline" onClick={() => setConfirmReset(true)}>
+                Reset profile
+              </Button>
             )}
           </div>
         </div>
@@ -97,7 +121,8 @@ function LearningPrefs() {
   const [custom, setCustom] = useState(profile?.customGoal ?? "");
   const [saved, setSaved] = useState(false);
   if (!profile) return null;
-  const toggle = (id: string) => setGoals((g) => (g.includes(id) ? g.filter((x) => x !== id) : [...g, id]));
+  const toggle = (id: string) =>
+    setGoals((g) => (g.includes(id) ? g.filter((x) => x !== id) : [...g, id]));
 
   return (
     <div className="surface mt-6 p-6 sm:p-8">
@@ -113,7 +138,9 @@ function LearningPrefs() {
               onClick={() => setLevel(l.id)}
               className={cn(
                 "rounded-xl border p-3 text-left text-sm transition",
-                level === l.id ? "border-primary bg-primary-soft" : "border-border bg-card hover:bg-muted",
+                level === l.id
+                  ? "border-primary bg-primary-soft"
+                  : "border-border bg-card hover:bg-muted",
               )}
             >
               <span className="font-semibold">{l.label}</span>
@@ -126,8 +153,16 @@ function LearningPrefs() {
         <legend className="mb-2 text-sm font-semibold">Your goals (optional)</legend>
         <div className="grid gap-2 sm:grid-cols-2">
           {GOALS.map((g) => (
-            <label key={g.id} className="flex cursor-pointer items-center gap-3 rounded-xl border border-border bg-card p-3 text-sm hover:bg-muted">
-              <input type="checkbox" checked={goals.includes(g.id)} onChange={() => toggle(g.id)} className="h-4 w-4 accent-primary" />
+            <label
+              key={g.id}
+              className="flex cursor-pointer items-center gap-3 rounded-xl border border-border bg-card p-3 text-sm hover:bg-muted"
+            >
+              <input
+                type="checkbox"
+                checked={goals.includes(g.id)}
+                onChange={() => toggle(g.id)}
+                className="h-4 w-4 accent-primary"
+              />
               {g.label}
             </label>
           ))}
@@ -159,7 +194,10 @@ function LearningPrefs() {
           Save level and goals
         </Button>
         {saved && (
-          <p role="status" className="inline-flex items-center gap-2 text-sm font-medium text-primary">
+          <p
+            role="status"
+            className="inline-flex items-center gap-2 text-sm font-medium text-primary"
+          >
             <Check className="h-4 w-4" /> Saved
           </p>
         )}

@@ -11,7 +11,8 @@ const selectionSchema = z.object({
 export const validateElementaryAnswer = createServerFn({ method: "POST" })
   .inputValidator((input) => selectionSchema.parse(input))
   .handler(async ({ data }) => {
-    const { validateElementarySelection } = await import("./question-banks/elementary-answers.server");
+    const { validateElementarySelection } =
+      await import("./question-banks/elementary-answers.server");
     return validateElementarySelection(data.levelId, data.questionNumber, data.selected);
   });
 

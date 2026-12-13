@@ -14,7 +14,10 @@ export const Route = createFileRoute("/onboarding")({
   head: () => ({
     meta: [
       { title: "Get started — ELOQUENCE" },
-      { name: "description", content: "Create your ELOQUENCE learner profile in three quick steps." },
+      {
+        name: "description",
+        content: "Create your ELOQUENCE learner profile in three quick steps.",
+      },
       { property: "og:title", content: "Get started — ELOQUENCE" },
       { property: "og:description", content: "Create your learner profile in three quick steps." },
       { property: "og:type", content: "website" },
@@ -87,9 +90,15 @@ function Onboarding() {
       <AppHeader />
       <main className="mx-auto max-w-2xl px-5 py-12">
         <div className="rise-in mb-8 flex items-center gap-5">
-          <img src={MASCOT.image} alt={MASCOT.name} className="float-slow h-16 w-16 object-contain" />
+          <img
+            src={MASCOT.image}
+            alt={MASCOT.name}
+            className="float-slow h-16 w-16 object-contain"
+          />
           <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-primary">Welcome to ELOQUENCE</p>
+            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-primary">
+              Welcome to ELOQUENCE
+            </p>
             <h1 className="mt-1 text-3xl font-medium sm:text-4xl">Let's set up your journey</h1>
           </div>
         </div>
@@ -109,10 +118,20 @@ function Onboarding() {
               >
                 {i < step ? <Check className="h-4 w-4" /> : i + 1}
               </span>
-              <span className={cn("hidden text-xs font-medium sm:block", i <= step ? "text-foreground" : "text-muted-foreground")}>
+              <span
+                className={cn(
+                  "hidden text-xs font-medium sm:block",
+                  i <= step ? "text-foreground" : "text-muted-foreground",
+                )}
+              >
                 {label}
               </span>
-              {i < STEPS.length - 1 && <span aria-hidden className={cn("h-px flex-1", i < step ? "bg-primary" : "bg-border")} />}
+              {i < STEPS.length - 1 && (
+                <span
+                  aria-hidden
+                  className={cn("h-px flex-1", i < step ? "bg-primary" : "bg-border")}
+                />
+              )}
             </li>
           ))}
         </ol>
@@ -137,11 +156,16 @@ function Onboarding() {
                     aria-describedby={errors.name ? "name-err" : undefined}
                     autoComplete="given-name"
                   />
-                  {errors.name && <p id="name-err" className="mt-2 text-sm text-destructive">{errors.name}</p>}
+                  {errors.name && (
+                    <p id="name-err" className="mt-2 text-sm text-destructive">
+                      {errors.name}
+                    </p>
+                  )}
                 </div>
                 <div>
                   <label htmlFor="email" className="mb-2 block text-sm font-semibold">
-                    Email address <span className="font-normal text-muted-foreground">(optional)</span>
+                    Email address{" "}
+                    <span className="font-normal text-muted-foreground">(optional)</span>
                   </label>
                   <input
                     id="email"
@@ -155,7 +179,11 @@ function Onboarding() {
                     aria-describedby={errors.email ? "email-err" : undefined}
                     autoComplete="email"
                   />
-                  {errors.email && <p id="email-err" className="mt-2 text-sm text-destructive">{errors.email}</p>}
+                  {errors.email && (
+                    <p id="email-err" className="mt-2 text-sm text-destructive">
+                      {errors.email}
+                    </p>
+                  )}
                 </div>
               </div>
             </section>
@@ -163,11 +191,18 @@ function Onboarding() {
 
           {step === 1 && (
             <fieldset>
-              <legend className="text-2xl font-medium">How would you describe your English right now?</legend>
+              <legend className="text-2xl font-medium">
+                How would you describe your English right now?
+              </legend>
               <p className="mt-2 text-sm text-muted-foreground">
-                There are no wrong answers. This simply helps us personalise your learning experience.
+                There are no wrong answers. This simply helps us personalise your learning
+                experience.
               </p>
-              <div className="mt-6 grid gap-3" role="radiogroup" aria-label="Your current English level">
+              <div
+                className="mt-6 grid gap-3"
+                role="radiogroup"
+                aria-label="Your current English level"
+              >
                 {ENGLISH_LEVELS.map((l) => {
                   const active = englishLevel === l.id;
                   return (
@@ -176,13 +211,21 @@ function Onboarding() {
                       key={l.id}
                       role="radio"
                       aria-checked={active}
-                      onClick={() => { setEnglishLevel(l.id); setErrors({}); }}
+                      onClick={() => {
+                        setEnglishLevel(l.id);
+                        setErrors({});
+                      }}
                       className={cn(
                         "flex items-start gap-3 rounded-2xl border bg-card p-4 text-left transition hover:shadow-soft",
                         active ? "border-primary ring-2 ring-primary/40" : "border-border",
                       )}
                     >
-                      <span className={cn("mt-1 grid h-5 w-5 shrink-0 place-items-center rounded-full border", active ? "border-primary bg-primary" : "border-input")}>
+                      <span
+                        className={cn(
+                          "mt-1 grid h-5 w-5 shrink-0 place-items-center rounded-full border",
+                          active ? "border-primary bg-primary" : "border-input",
+                        )}
+                      >
                         {active && <Check className="h-3 w-3 text-primary-foreground" />}
                       </span>
                       <span>
@@ -215,7 +258,12 @@ function Onboarding() {
                           active ? "border-primary ring-2 ring-primary/40" : "border-border",
                         )}
                       >
-                        <span className={cn("grid h-5 w-5 shrink-0 place-items-center rounded-md border", active ? "border-primary bg-primary" : "border-input")}>
+                        <span
+                          className={cn(
+                            "grid h-5 w-5 shrink-0 place-items-center rounded-md border",
+                            active ? "border-primary bg-primary" : "border-input",
+                          )}
+                        >
                           {active && <Check className="h-3 w-3 text-primary-foreground" />}
                         </span>
                         <span className="font-medium">{g.label}</span>
@@ -236,7 +284,8 @@ function Onboarding() {
               </div>
               <div className="mt-6">
                 <label htmlFor="specifics" className="mb-2 block text-sm font-semibold">
-                  Is there anything specific you'd like to improve? <span className="font-normal text-muted-foreground">(optional)</span>
+                  Is there anything specific you'd like to improve?{" "}
+                  <span className="font-normal text-muted-foreground">(optional)</span>
                 </label>
                 <textarea
                   id="specifics"
@@ -253,13 +302,28 @@ function Onboarding() {
           {step === 3 && (
             <section>
               <h2 className="text-2xl font-medium">Choose your companion</h2>
-              <p className="mt-2 text-sm text-muted-foreground">Your companion cheers you on. You can change it later.</p>
-              <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4" role="radiogroup" aria-label="Companion">
+              <p className="mt-2 text-sm text-muted-foreground">
+                Your companion cheers you on. You can change it later.
+              </p>
+              <div
+                className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4"
+                role="radiogroup"
+                aria-label="Companion"
+              >
                 {COMPANIONS.map((c) => {
                   const active = companion === c.id;
                   return (
-                    <button type="button" key={c.id} role="radio" aria-checked={active} onClick={() => setCompanion(c.id)}
-                      className={cn("flex flex-col items-center gap-2 rounded-2xl border bg-card p-3 transition hover:shadow-soft", active ? "border-primary ring-2 ring-primary/40" : "border-border")}>
+                    <button
+                      type="button"
+                      key={c.id}
+                      role="radio"
+                      aria-checked={active}
+                      onClick={() => setCompanion(c.id)}
+                      className={cn(
+                        "flex flex-col items-center gap-2 rounded-2xl border bg-card p-3 transition hover:shadow-soft",
+                        active ? "border-primary ring-2 ring-primary/40" : "border-border",
+                      )}
+                    >
                       <img src={c.image} alt="" className="h-14 w-14 object-contain" />
                       <span className="text-sm font-semibold">{c.name}</span>
                       <span className="text-center text-xs text-muted-foreground">{c.trait}</span>
@@ -273,15 +337,34 @@ function Onboarding() {
           {step === 4 && (
             <section>
               <h2 className="text-2xl font-medium">Pick your theme</h2>
-              <p className="mt-2 text-sm text-muted-foreground">Day or night — switch any time from the header.</p>
+              <p className="mt-2 text-sm text-muted-foreground">
+                Day or night — switch any time from the header.
+              </p>
               <div className="mt-6 grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Theme">
-                {([["warm-light", "Warm Light", "Bright and calm for the day", Sun], ["night-shade", "Night Shade", "Easy on the eyes at night", Moon]] as const).map(([id, label, blurb, Icon]) => {
+                {(
+                  [
+                    ["warm-light", "Warm Light", "Bright and calm for the day", Sun],
+                    ["night-shade", "Night Shade", "Easy on the eyes at night", Moon],
+                  ] as const
+                ).map(([id, label, blurb, Icon]) => {
                   const active = theme === id;
                   return (
-                    <button type="button" key={id} role="radio" aria-checked={active} onClick={() => actions.setTheme(id as ThemeName)}
-                      className={cn("flex items-center gap-3 rounded-2xl border bg-card p-4 text-left transition hover:shadow-soft", active ? "border-primary ring-2 ring-primary/40" : "border-border")}>
+                    <button
+                      type="button"
+                      key={id}
+                      role="radio"
+                      aria-checked={active}
+                      onClick={() => actions.setTheme(id as ThemeName)}
+                      className={cn(
+                        "flex items-center gap-3 rounded-2xl border bg-card p-4 text-left transition hover:shadow-soft",
+                        active ? "border-primary ring-2 ring-primary/40" : "border-border",
+                      )}
+                    >
                       <Icon className="h-6 w-6 text-primary" />
-                      <span><span className="block font-semibold">{label}</span><span className="text-sm text-muted-foreground">{blurb}</span></span>
+                      <span>
+                        <span className="block font-semibold">{label}</span>
+                        <span className="text-sm text-muted-foreground">{blurb}</span>
+                      </span>
                     </button>
                   );
                 })}
@@ -291,7 +374,13 @@ function Onboarding() {
 
           <div className="mt-8 flex items-center justify-between gap-3">
             {step > 0 ? (
-              <Button variant="ghost" onClick={() => { setErrors({}); setStep((s) => s - 1); }}>
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  setErrors({});
+                  setStep((s) => s - 1);
+                }}
+              >
                 <ArrowLeft className="h-4 w-4" /> Back
               </Button>
             ) : (

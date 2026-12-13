@@ -56,7 +56,11 @@ export function ProfileForm({ initial, submitLabel, onSubmit, onThemePreview }: 
             aria-describedby={errors.name ? "name-err" : undefined}
             autoComplete="given-name"
           />
-          {errors.name && <p id="name-err" className="mt-2 text-sm text-destructive">{errors.name}</p>}
+          {errors.name && (
+            <p id="name-err" className="mt-2 text-sm text-destructive">
+              {errors.name}
+            </p>
+          )}
         </div>
         <div>
           <label htmlFor="email" className="mb-2 block text-sm font-semibold">
@@ -74,13 +78,19 @@ export function ProfileForm({ initial, submitLabel, onSubmit, onThemePreview }: 
             aria-describedby={errors.email ? "email-err" : undefined}
             autoComplete="email"
           />
-          {errors.email && <p id="email-err" className="mt-2 text-sm text-destructive">{errors.email}</p>}
+          {errors.email && (
+            <p id="email-err" className="mt-2 text-sm text-destructive">
+              {errors.email}
+            </p>
+          )}
         </div>
       </section>
 
       <fieldset>
         <legend className="mb-1 text-sm font-semibold">Choose your companion</legend>
-        <p className="mb-4 text-sm text-muted-foreground">They'll cheer you on through every level.</p>
+        <p className="mb-4 text-sm text-muted-foreground">
+          They'll cheer you on through every level.
+        </p>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {COMPANIONS.map((c) => {
             const active = values.companion === c.id;
@@ -100,8 +110,20 @@ export function ProfileForm({ initial, submitLabel, onSubmit, onThemePreview }: 
                     <Check className="h-3.5 w-3.5" />
                   </span>
                 )}
-                <span className={cn("mb-2 grid aspect-square w-full place-items-center rounded-xl transition", active ? "bg-primary-soft" : "bg-cream")}>
-                  <img src={c.image} alt={c.name} loading="lazy" width={816} height={816} className="h-[85%] w-[85%] object-contain transition group-hover:scale-105" />
+                <span
+                  className={cn(
+                    "mb-2 grid aspect-square w-full place-items-center rounded-xl transition",
+                    active ? "bg-primary-soft" : "bg-cream",
+                  )}
+                >
+                  <img
+                    src={c.image}
+                    alt={c.name}
+                    loading="lazy"
+                    width={816}
+                    height={816}
+                    className="h-[85%] w-[85%] object-contain transition group-hover:scale-105"
+                  />
                 </span>
                 <span className="font-display text-base font-semibold">{c.name}</span>
                 <span className="text-xs text-muted-foreground">{c.trait}</span>
@@ -114,10 +136,12 @@ export function ProfileForm({ initial, submitLabel, onSubmit, onThemePreview }: 
       <fieldset>
         <legend className="mb-4 text-sm font-semibold">Pick a theme</legend>
         <div className="grid gap-3 sm:grid-cols-2">
-          {([
-            { id: "warm-light", label: "Warm Light", desc: "Soft cream and sage", Icon: Sun },
-            { id: "night-shade", label: "Night Shade", desc: "Gentle on the eyes", Icon: Moon },
-          ] as const).map(({ id, label, desc, Icon }) => {
+          {(
+            [
+              { id: "warm-light", label: "Warm Light", desc: "Soft cream and sage", Icon: Sun },
+              { id: "night-shade", label: "Night Shade", desc: "Gentle on the eyes", Icon: Moon },
+            ] as const
+          ).map(({ id, label, desc, Icon }) => {
             const active = values.theme === id;
             return (
               <button
@@ -133,7 +157,14 @@ export function ProfileForm({ initial, submitLabel, onSubmit, onThemePreview }: 
                   active ? "border-primary ring-2 ring-primary/40" : "border-border",
                 )}
               >
-                <span className={cn("grid h-12 w-12 place-items-center rounded-xl", id === "warm-light" ? "bg-coral-soft text-coral" : "bg-lavender-soft text-lavender")}>
+                <span
+                  className={cn(
+                    "grid h-12 w-12 place-items-center rounded-xl",
+                    id === "warm-light"
+                      ? "bg-coral-soft text-coral"
+                      : "bg-lavender-soft text-lavender",
+                  )}
+                >
                   <Icon className="h-5 w-5" />
                 </span>
                 <span>

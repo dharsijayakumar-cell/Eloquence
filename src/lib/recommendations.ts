@@ -4,8 +4,16 @@ export type EnglishLevel = "beginner" | "elementary" | "intermediate" | "advance
 
 export const ENGLISH_LEVELS: { id: EnglishLevel; label: string; blurb: string }[] = [
   { id: "beginner", label: "Beginner", blurb: "I know basic words and simple sentences." },
-  { id: "elementary", label: "Elementary", blurb: "I understand simple English but struggle to speak confidently." },
-  { id: "intermediate", label: "Intermediate", blurb: "I can communicate, but I sometimes make mistakes or hesitate." },
+  {
+    id: "elementary",
+    label: "Elementary",
+    blurb: "I understand simple English but struggle to speak confidently.",
+  },
+  {
+    id: "intermediate",
+    label: "Intermediate",
+    blurb: "I can communicate, but I sometimes make mistakes or hesitate.",
+  },
   { id: "advanced", label: "Advanced", blurb: "I communicate well and want to refine my fluency." },
 ];
 
@@ -33,8 +41,7 @@ export function recommendationFor(profile: Pick<Profile, "englishLevel" | "goals
   const goals = profile.goals ?? [];
   if (profile.englishLevel === "beginner")
     return "Let's build your English foundations, one step at a time.";
-  if (goals.includes("interviews"))
-    return "Let's practise clear, professional communication.";
+  if (goals.includes("interviews")) return "Let's practise clear, professional communication.";
   if (goals.includes("academics"))
     return "Let's strengthen your grammar, vocabulary and written expression.";
   if (goals.some((g) => g === "speak" || g === "confidence" || g === "presentations"))

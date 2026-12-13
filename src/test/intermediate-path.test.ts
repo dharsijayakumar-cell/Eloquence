@@ -20,8 +20,23 @@ describe("Intermediate path bank", () => {
       expect(quiz?.passMark).toBe(7);
       expect(quiz!.questions.every((q) => q.options.length === 4)).toBe(true);
       const cats = quiz!.questions.map((q) => q.category);
-      expect([...cats].sort()).toEqual(["Grammar", "Grammar", "Grammar", "Listening", "Listening", "Reading", "Reading", "Vocabulary", "Vocabulary", "Vocabulary"].sort());
-      expect(quiz!.questions.filter((q) => q.kind === "listening").every((q) => q.script)).toBe(true);
+      expect([...cats].sort()).toEqual(
+        [
+          "Grammar",
+          "Grammar",
+          "Grammar",
+          "Listening",
+          "Listening",
+          "Reading",
+          "Reading",
+          "Vocabulary",
+          "Vocabulary",
+          "Vocabulary",
+        ].sort(),
+      );
+      expect(quiz!.questions.filter((q) => q.kind === "listening").every((q) => q.script)).toBe(
+        true,
+      );
     }
   });
 
@@ -49,9 +64,13 @@ describe("Intermediate path bank", () => {
       const quiz = getPathQuiz("intermediate", level.id)!;
       for (let seed = 1; seed <= 5; seed++) {
         const order = shuffleQuizOrder(quiz, undefined, seededRandom(seed + level.id * 20));
-        expect([...order].sort((a, b) => a - b)).toEqual(Array.from({ length: 10 }, (_, index) => index));
+        expect([...order].sort((a, b) => a - b)).toEqual(
+          Array.from({ length: 10 }, (_, index) => index),
+        );
         const categories = order.map((index) => quiz.questions[index]?.category);
-        expect(categories.every((category, index) => index === 0 || category !== categories[index - 1])).toBe(true);
+        expect(
+          categories.every((category, index) => index === 0 || category !== categories[index - 1]),
+        ).toBe(true);
       }
     }
   });
